@@ -21,11 +21,11 @@ export function initTileSheet(app) {
     const sheet = document.querySelector('.sheet');
     sheet?.replaceChildren(el('p', { class: 'sheet-title busy' }, 'Wywołuję zdjęcie…'));
     try {
-      const { blob, width, height } = await normalizePhoto(file);
+      const { blob, thumb, width, height } = await normalizePhoto(file);
       const { tab } = parseTileId(id);
       const before = state.filledIn(tab);
       const old = state.tiles.get(id);
-      const rec = { id, photo: blob, crop: defaultCrop(width, height), task: old?.task ?? null, exportedAt: null, updatedAt: Date.now() };
+      const rec = { id, photo: blob, thumb, crop: defaultCrop(width, height), task: old?.task ?? null, exportedAt: null, updatedAt: Date.now() };
       await store.put(rec);
       state.tiles.set(id, rec);
       state.fresh = id;
@@ -108,7 +108,7 @@ export function initTileSheet(app) {
         el('button', { class: 'btn', onclick: () => mainView(panel, id) }, 'Nie'),
         el('button', { class: 'btn danger', onclick: async () => {
           const rec = state.tiles.get(id);
-          if (rec?.task) await save({ ...rec, photo: null, crop: null, exportedAt: null, updatedAt: Date.now() });
+          if (rec?.task) await save({ ...rec, photo: null, thumb: null, crop: null, exportedAt: null, updatedAt: Date.now() });
           else { await store.delete(id); state.tiles.delete(id); }
           render(); app.closeSheet();
         } }, 'Tak, usuń')));

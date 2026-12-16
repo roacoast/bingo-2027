@@ -20,7 +20,7 @@ function tileEl(state, tab, index) {
   b.dataset.id = id;
   const ph = document.createElement('div'); ph.className = 'ph';
   if (rec?.photo) {
-    const img = document.createElement('img'); img.alt = label; img.src = state.thumbUrl(rec);
+    const img = document.createElement('img'); img.alt = label; img.loading = 'lazy'; img.src = state.thumbUrl(rec);
     if (rec.crop) img.style.cssText = cropStyle(rec.crop);
     ph.append(img);
     if (rec.exportedAt) { const s = document.createElement('span'); s.className = 'badge'; s.textContent = '✓ wydrukowane'; ph.append(s); }

@@ -27,6 +27,7 @@ const ASSETS = [
   'src/main.js',
   'src/plural.js',
   'src/print.js',
+  'src/remind.js',
   'src/store.js',
   'src/tasks.js',
   'src/tiles.js',

@@ -1,5 +1,6 @@
 // Turn a camera/gallery file into a stored JPEG: upright (EXIF applied by the browser), longest side <= 2400.
 export const MAX_SIDE = 2400;
+export const THUMB_SIDE = 480;
 
 export async function decodeImage(blob) {
   const url = URL.createObjectURL(blob);
@@ -23,6 +24,24 @@ export async function normalizePhoto(file, max = MAX_SIDE) {
   g.imageSmoothingQuality = 'high';
   g.drawImage(img, 0, 0, w, h);
   const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.85));
+  const thumb = await thumbFrom(c, w, h);
   c.width = c.height = 0; // free memory on iOS
-  return { blob, width: w, height: h };
+  return { blob, thumb, width: w, height: h };
+}
+
+async function thumbFrom(source, W, H, max = THUMB_SIDE) {
+  const s = Math.min(1, max / Math.max(W, H));
+  const t = document.createElement('canvas');
+  t.width = Math.round(W * s); t.height = Math.round(H * s);
+  const g = t.getContext('2d'); g.imageSmoothingQuality = 'high';
+  g.drawImage(source, 0, 0, t.width, t.height);
+  const blob = await new Promise(ok => t.toBlob(ok, 'image/jpeg', 0.8));
+  t.width = t.height = 0;
+  return blob;
+}
+
+/** Small preview for the grid, made from a stored photo. */
+export async function makeThumb(photo) {
+  const img = await decodeImage(photo);
+  return thumbFrom(img, img.naturalWidth, img.naturalHeight);
 }

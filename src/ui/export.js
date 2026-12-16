@@ -43,7 +43,7 @@ export function initExport(app) {
       const { tab, index } = parseTileId(r.id);
       if (!groups.has(tab)) groups.set(tab, []);
       const label = tileLabel(state, r.id, tab, index) || 'Zdjęcie ' + (index + 1);
-      const img = el('img', { alt: '' }); img.src = state.thumbUrl(r); img.style.cssText = 'position:absolute;' + cropStyle(r.crop);
+      const img = el('img', { alt: '', loading: 'lazy' }); img.src = state.thumbUrl(r); img.style.cssText = 'position:absolute;' + cropStyle(r.crop);
       const box = el('input', { type: 'checkbox', 'aria-label': label, onchange: e => {
         e.target.checked ? chosen.add(r.id) : chosen.delete(r.id);
         go.textContent = `Eksportuj zaznaczone (${chosen.size})`; go.disabled = !chosen.size;

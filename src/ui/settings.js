@@ -61,7 +61,7 @@ export function initSettings(app) {
           try { await store.replaceAll(records); }
           catch (e) { console.error(e); view(panel, { ok: false, text: 'Nie udało się przywrócić kopii. Obecne zdjęcia zostały bez zmian. Zwolnij miejsce w telefonie i spróbuj ponownie.' }); return; }
           state.tiles.clear(); for (const r of records) state.tiles.set(r.id, r);
-          app.render();
+          app.render(); app.ensureThumbs();
           view(panel, { ok: true, text: `Przywrócono ${items(records.length)} z kopii.` });
         } }, 'Tak, przywróć')));
   }
