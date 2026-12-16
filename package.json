@@ -1,0 +1,13 @@
+{
+  "name": "bingo-2027",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "fflate": "^0.8.4"
+  }
+}

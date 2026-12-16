@@ -1,0 +1,26 @@
+# Wpisz pod każdym miesiącem 9 zadań, jedno na linijkę.
+# Linijki zaczynające się od # są pomijane.
+
+[Styczeń]
+
+[Luty]
+
+[Marzec]
+
+[Kwiecień]
+
+[Maj]
+
+[Czerwiec]
+
+[Lipiec]
+
+[Sierpień]
+
+[Wrzesień]
+
+[Październik]
+
+[Listopad]
+
+[Grudzień]
