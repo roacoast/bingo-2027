@@ -17,6 +17,7 @@ export async function makeBackup(records, now = new Date()) {
 }
 
 export class NotABackup extends Error {}
+const VALID_ID = /^(m(0[1-9]|1[0-2])|rok)-\d{1,4}$/;
 
 /** Parse a backup file into tile records (does not touch the store). */
 export async function readBackup(file) {
@@ -26,6 +27,7 @@ export async function readBackup(file) {
     data = JSON.parse(strFromU8(entries['data.json']));
   } catch { throw new NotABackup(); }
   if (data?.app !== 'bingo2027' || !Array.isArray(data.records)) throw new NotABackup();
+  if (!data.records.every(r => typeof r?.id === 'string' && VALID_ID.test(r.id))) throw new NotABackup();
   return data.records.map(r => ({
     id: r.id, crop: r.crop ?? null, task: r.task ?? null, exportedAt: r.exportedAt ?? null, updatedAt: r.updatedAt ?? 0,
     photo: r.photo && entries[r.photo] ? new Blob([entries[r.photo]], { type: r.type || 'image/jpeg' }) : null,
@@ -35,7 +37,6 @@ export async function readBackup(file) {
 /** Replace everything in the store with the backup's records. Returns the count. */
 export async function restoreBackup(file, store) {
   const records = await readBackup(file);
-  await store.clear();
-  await store.putMany(records);
+  await store.replaceAll(records);
   return records.length;
 }

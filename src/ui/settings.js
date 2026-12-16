@@ -29,7 +29,9 @@ export function initSettings(app) {
 
   async function backup(panel) {
     panel.replaceChildren(el('p', { class: 'sheet-title busy' }, 'Pakuję zdjęcia…'));
-    const file = await makeBackup([...state.tiles.values()]);
+    let file;
+    try { file = await makeBackup([...state.tiles.values()]); }
+    catch (e) { console.error(e); view(panel, { ok: false, text: 'Nie udało się zrobić kopii. Spróbuj jeszcze raz; jeśli się powtarza, zwolnij miejsce w telefonie.' }); return; }
     const mb = (file.size / 1048576).toFixed(1).replace('.', ',');
     const saved = () => { localStorage.setItem('lastBackup', String(Date.now())); view(panel, { ok: true, text: 'Kopia zapisana.' }); };
     const share = navigator.canShare?.({ files: [file] }) && navigator.share;
@@ -55,7 +57,9 @@ export function initSettings(app) {
       el('div', { class: 'row' },
         el('button', { class: 'btn', onclick: () => view(panel) }, 'Anuluj'),
         el('button', { class: 'btn primary', onclick: async () => {
-          await store.clear(); await store.putMany(records);
+          panel.replaceChildren(el('p', { class: 'sheet-title busy' }, 'Przywracam…'));
+          try { await store.replaceAll(records); }
+          catch (e) { console.error(e); view(panel, { ok: false, text: 'Nie udało się przywrócić kopii. Obecne zdjęcia zostały bez zmian. Zwolnij miejsce w telefonie i spróbuj ponownie.' }); return; }
           state.tiles.clear(); for (const r of records) state.tiles.set(r.id, r);
           app.render();
           view(panel, { ok: true, text: `Przywrócono ${items(records.length)} z kopii.` });
