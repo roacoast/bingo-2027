@@ -2,6 +2,7 @@ import { parseTasks, MONTHS, TILES_PER_MONTH } from './tasks.js';
 import { parseTileId } from './tiles.js';
 import { renderTabs } from './ui/tabs.js';
 import { renderMonth } from './ui/month.js';
+import { renderRok } from './ui/rok.js';
 import { openStore, requestPersistence } from './store.js';
 import { currentSheet } from './ui/sheet.js';
 
@@ -15,6 +16,8 @@ export const state = {
   tiles: new Map(),
   tab: defaultTab(),
   fresh: null,
+  rokPage: 0,
+  rerender: () => render(),
   thumbUrl(rec) {
     const hit = thumbs.get(rec.id);
     if (hit && hit.blob === rec.photo) return hit.url;
@@ -33,13 +36,13 @@ export const state = {
   },
 };
 
-const views = { month: renderMonth };
+const views = { month: renderMonth, rok: renderRok };
 export function registerView(name, fn) { views[name] = fn; }
 
 export function render() {
   const total = MONTHS.reduce((n, m) => n + Math.min(state.filledIn(m.id), TILES_PER_MONTH), 0);
   document.querySelector('[data-counter]').textContent = `${total}/${MONTHS.length * TILES_PER_MONTH}`;
-  renderTabs(document.querySelector('.tabs'), state.tab, { done: state.monthDone(), onSelect: tab => { state.tab = tab; render(); } });
+  renderTabs(document.querySelector('.tabs'), state.tab, { done: state.monthDone(), onSelect: tab => { if (tab === 'rok' && state.tab !== 'rok') state.rokPage = 0; state.tab = tab; render(); } });
   const view = document.getElementById('view');
   (state.tab === 'rok' && views.rok ? views.rok : views.month)(view, state.tab, state);
   state.fresh = null;
@@ -64,5 +67,6 @@ export async function start(features = []) {
   for (const f of features) await f(app);
   render();
   document.body.dataset.ready = '1';
+  app.afterStart?.();
   app.persisted = await requestPersistence();
 }

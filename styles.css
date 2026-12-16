@@ -127,3 +127,13 @@ main { padding: 12px 16px calc(92px + var(--safe-b)); }
 .pick-cap { font: 500 13px/1.1 var(--hand); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pick:has(input:checked) .pick-ph { outline-color: var(--accent); }
 .row.sticky { position: sticky; bottom: calc(-18px - var(--safe-b)); background: var(--paper); padding: 12px 0 calc(6px); margin-top: 12px; }
+
+/* Settings, welcome, rok */
+.set { border-top: 1px solid var(--line); padding-top: 12px; margin-bottom: 16px; }
+.set h3 { font: 600 16px var(--sans); margin: 0 0 8px; }
+.okmsg { color: var(--ok); font-weight: 600; margin: -6px 0 12px; }
+.install-hint { margin: 6px 16px 2px; padding: 10px 12px; background: #FFF3D6; border: 1px solid #EBD39A; border-radius: var(--r1); font-size: 13.5px; line-height: 1.35; }
+.welcome .dedication { font: 600 28px/1.2 var(--hand); margin: 6px 0 18px; }
+.welcome .dedication p { margin: 0 0 6px; }
+.pager { display: flex; justify-content: center; align-items: center; gap: 18px; margin-top: 16px; font-variant-numeric: tabular-nums; font-weight: 600; }
+.pager .btn.icon { height: 40px; width: 44px; font-size: 22px; }
