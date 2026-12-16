@@ -63,7 +63,10 @@ export const app = {
 export async function start(features = []) {
   app.store = await openStore();
   for (const rec of await app.store.all()) state.tiles.set(rec.id, rec);
-  await loadTasks();
+  // Never wait long for zadania.txt: on a weak connection draw the grid now and fill tasks in later.
+  const tasks = loadTasks();
+  const inTime = await Promise.race([tasks.then(() => true), new Promise(r => setTimeout(() => r(false), 1500))]);
+  if (!inTime) tasks.then(() => render());
   for (const f of features) await f(app);
   render();
   document.body.dataset.ready = '1';

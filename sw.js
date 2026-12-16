@@ -43,8 +43,8 @@ const ASSETS = [
   'vendor/fflate.js',
   'zadania.txt',
 ];
-// Bartek's texts may change without a release: try the network first.
-const NETWORK_FIRST = ['zadania.txt', 'dedykacja.txt'];
+// Bartek's texts may change without a release: served from cache, refreshed in the background (seen on next open).
+const REVALIDATE = ['zadania.txt', 'dedykacja.txt'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(a => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting()));
@@ -58,11 +58,14 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
-  if (NETWORK_FIRST.some(n => url.pathname.endsWith('/' + n))) {
-    e.respondWith(fetch(e.request).then(r => {
+  if (REVALIDATE.some(n => url.pathname.endsWith('/' + n))) {
+    // Answer from cache at once (no waiting on a weak connection), refresh the cache in the background.
+    const refresh = fetch(e.request).then(r => {
       if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(url.pathname.slice(url.pathname.lastIndexOf('/') + 1), copy)); }
       return r;
-    }).catch(() => caches.match(e.request, { ignoreSearch: true })));
+    });
+    e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || refresh));
+    e.waitUntil(refresh.catch(() => {}));
     return;
   }
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request)));
