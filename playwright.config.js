@@ -1,0 +1,11 @@
+import { defineConfig, devices } from '@playwright/test';
+export default defineConfig({
+  testDir: 'e2e',
+  timeout: 20_000,
+  use: { baseURL: 'http://localhost:4173/' },
+  webServer: { command: 'node scripts/serve.js 4173', port: 4173, reuseExistingServer: true },
+  projects: [
+    { name: 'iphone', use: { ...devices['iPhone 13'] }, testIgnore: /offline/ },
+    { name: 'chromium-offline', use: { ...devices['Pixel 7'] }, testMatch: /offline/ },
+  ],
+});
