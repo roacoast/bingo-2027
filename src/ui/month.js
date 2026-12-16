@@ -1,5 +1,6 @@
 import { MONTHS, TILES_PER_MONTH } from '../tasks.js';
 import { tileId } from '../tiles.js';
+import { cropStyle } from '../crop.js';
 
 const tilt = i => [-1.2, .8, -.4, 1, -.9, .5, -.6, 1.1, -.3][i % 9] + 'deg';
 
@@ -20,6 +21,7 @@ function tileEl(state, tab, index) {
   const ph = document.createElement('div'); ph.className = 'ph';
   if (rec?.photo) {
     const img = document.createElement('img'); img.alt = label; img.src = state.thumbUrl(rec);
+    if (rec.crop) img.style.cssText = cropStyle(rec.crop);
     ph.append(img);
     if (rec.exportedAt) { const s = document.createElement('span'); s.className = 'badge'; s.textContent = '✓ wydrukowane'; ph.append(s); }
     b.setAttribute('aria-label', (label || 'Zdjęcie') + ', zdjęcie dodane');

@@ -2,6 +2,8 @@ import { parseTasks, MONTHS, TILES_PER_MONTH } from './tasks.js';
 import { parseTileId } from './tiles.js';
 import { renderTabs } from './ui/tabs.js';
 import { renderMonth } from './ui/month.js';
+import { openStore, requestPersistence } from './store.js';
+import { currentSheet } from './ui/sheet.js';
 
 export function defaultTab(now = new Date()) {
   return now.getFullYear() === 2027 ? MONTHS[now.getMonth()].id : 'm01';
@@ -50,13 +52,17 @@ async function loadTasks() {
   } catch { /* offline first run: placeholders */ }
 }
 
-async function start() {
+export const app = {
+  state, render, store: null, persisted: false,
+  closeSheet() { currentSheet()?.close(); },
+};
+
+export async function start(features = []) {
+  app.store = await openStore();
+  for (const rec of await app.store.all()) state.tiles.set(rec.id, rec);
   await loadTasks();
-  for (const init of startHooks) await init(state);
+  for (const f of features) await f(app);
   render();
   document.body.dataset.ready = '1';
+  app.persisted = await requestPersistence();
 }
-const startHooks = [];
-export function onStart(fn) { startHooks.push(fn); }
-
-queueMicrotask(start);
