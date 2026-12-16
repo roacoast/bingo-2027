@@ -1,5 +1,5 @@
 // Offline cache. Run `node scripts/assets.js` before every release: it refreshes ASSETS and VERSION.
-const VERSION = '7f333368d4';
+const VERSION = '1e8b8054e2';
 const CACHE = `bingo-${VERSION}`;
 const ASSETS = [
   './',
@@ -45,7 +45,7 @@ const ASSETS = [
   'vendor/fflate.js',
   'zadania.txt',
 ];
-// Bartek's texts may change without a release: served from cache, refreshed in the background (seen on next open).
+// Editable texts may change without a release: served from cache, refreshed in the background (seen on next open).
 const REVALIDATE = ['zadania.txt', 'dedykacja.txt'];
 
 self.addEventListener('install', e => {

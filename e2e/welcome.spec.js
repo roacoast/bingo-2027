@@ -2,11 +2,11 @@ import { test, expect } from '@playwright/test';
 import { freshApp } from './helpers.js';
 
 test('welcome with dedication shows once', async ({ page }) => {
-  await page.route('**/dedykacja.txt', r => r.fulfill({ contentType: 'text/plain; charset=utf-8', body: 'Dla Julki — na cały nasz 2027.' }));
+  await page.route('**/dedykacja.txt', r => r.fulfill({ contentType: 'text/plain; charset=utf-8', body: 'Na cały nasz 2027.' }));
   await freshApp(page, { welcomed: false });
   const dlg = page.getByRole('dialog', { name: 'Powitanie' });
   await expect(dlg).toBeVisible();
-  await expect(dlg).toContainText('Dla Julki — na cały nasz 2027.');
+  await expect(dlg).toContainText('Na cały nasz 2027.');
   await dlg.getByRole('button', { name: 'Zaczynamy' }).click();
   await expect(dlg).toHaveCount(0);
   await page.reload(); await page.waitForSelector('[data-ready]');
