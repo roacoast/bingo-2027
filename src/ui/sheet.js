@@ -20,8 +20,12 @@ export function openSheet(build, { label = 'Okno' } = {}) {
   document.addEventListener('keydown', onKey);
   layer.append(scrim, panel);
   open = { close, panel };
+  // Children passed as null/false are skipped (replaceChildren would print "null").
+  const replace = panel.replaceChildren.bind(panel);
+  panel.replaceChildren = (...kids) => replace(...kids.flat().filter(k => k != null && k !== false));
+  panel.tabIndex = -1;
   build(panel, close);
-  panel.querySelector('button, input')?.focus({ preventScroll: true });
+  panel.focus({ preventScroll: true });
   return open;
 }
 

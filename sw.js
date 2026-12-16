@@ -1,0 +1,68 @@
+// Offline cache. Bump VERSION on every release so phones pick up the new files.
+const VERSION = '1';
+const CACHE = `bingo-${VERSION}`;
+const ASSETS = [
+  './',
+  'assets/fonts.css',
+  'assets/fonts/Caveat-4230ff.woff2',
+  'assets/fonts/Caveat-6b2267.woff2',
+  'assets/fonts/DMSans-33d679.woff2',
+  'assets/fonts/DMSans-b9df62.woff2',
+  'assets/fonts/InstrumentSerif-4bed00.woff2',
+  'assets/fonts/InstrumentSerif-99cc6e.woff2',
+  'assets/fonts/InstrumentSerif-a20ac7.woff2',
+  'assets/fonts/InstrumentSerif-fa1a1a.woff2',
+  'dedykacja.txt',
+  'icons/icon-180.png',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'index.html',
+  'manifest.webmanifest',
+  'src/app.js',
+  'src/backup.js',
+  'src/crop.js',
+  'src/export-select.js',
+  'src/geometry.js',
+  'src/image.js',
+  'src/main.js',
+  'src/print.js',
+  'src/store.js',
+  'src/tasks.js',
+  'src/tiles.js',
+  'src/ui/cropper.js',
+  'src/ui/export.js',
+  'src/ui/month.js',
+  'src/ui/rok.js',
+  'src/ui/settings.js',
+  'src/ui/sheet.js',
+  'src/ui/tabs.js',
+  'src/ui/tile-sheet.js',
+  'src/ui/welcome.js',
+  'styles.css',
+  'vendor/fflate.js',
+  'zadania.txt',
+];
+// Bartek's texts may change without a release: try the network first.
+const NETWORK_FIRST = ['zadania.txt', 'dedykacja.txt'];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(a => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('bingo-') && k !== CACHE).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+
+self.addEventListener('fetch', e => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  if (NETWORK_FIRST.some(n => url.pathname.endsWith('/' + n))) {
+    e.respondWith(fetch(e.request).then(r => {
+      if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(url.pathname.slice(url.pathname.lastIndexOf('/') + 1), copy)); }
+      return r;
+    }).catch(() => caches.match(e.request, { ignoreSearch: true })));
+    return;
+  }
+  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request)));
+});

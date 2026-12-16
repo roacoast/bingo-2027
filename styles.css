@@ -75,6 +75,7 @@ main { padding: 12px 16px calc(92px + var(--safe-b)); }
 
 /* Sheet */
 .scrim { position: fixed; inset: 0; background: rgba(37,33,31,.35); animation: fade .15s ease-out; }
+.sheet:focus { outline: none; }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 92dvh; overflow-y: auto; background: var(--paper);
   border-radius: var(--r2) var(--r2) 0 0; padding: 18px 20px calc(18px + var(--safe-b)); box-shadow: 0 -8px 30px rgba(37,33,31,.18);
   animation: rise .2s ease-out; }
