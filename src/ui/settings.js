@@ -1,5 +1,6 @@
 import { el, openSheet } from './sheet.js';
 import { makeBackup, readBackup, NotABackup } from '../backup.js';
+import { photos, items } from '../plural.js';
 
 export function initSettings(app) {
   const { state, store } = app;
@@ -50,14 +51,14 @@ export function initSettings(app) {
     const now = [...state.tiles.values()].filter(r => r.photo).length;
     panel.replaceChildren(
       el('p', { class: 'sheet-title' }, 'Przywrócić kopię?'),
-      el('p', { class: 'hint' }, `W kopii: ${records.filter(r => r.photo).length} zdjęć. Obecne zdjęcia w apce (${now}) zostaną zastąpione.`),
+      el('p', { class: 'hint' }, `W kopii: ${photos(records.filter(r => r.photo).length)}. Obecne zdjęcia w apce (${now}) zostaną zastąpione.`),
       el('div', { class: 'row' },
         el('button', { class: 'btn', onclick: () => view(panel) }, 'Anuluj'),
         el('button', { class: 'btn primary', onclick: async () => {
           await store.clear(); await store.putMany(records);
           state.tiles.clear(); for (const r of records) state.tiles.set(r.id, r);
           app.render();
-          view(panel, { ok: true, text: `Przywrócono ${records.length} pozycji z kopii.` });
+          view(panel, { ok: true, text: `Przywrócono ${items(records.length)} z kopii.` });
         } }, 'Tak, przywróć')));
   }
 

@@ -1,12 +1,20 @@
 import { el, openSheet } from './sheet.js';
 
+function shareIcon() {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', '15'); s.setAttribute('height', '15'); s.setAttribute('aria-hidden', 'true');
+  s.innerHTML = '<path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>';
+  s.style.verticalAlign = '-2px';
+  return s;
+}
+
 export const isInstalled = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent);
 
 export async function initWelcome(app) {
   if (!isInstalled() && isIOS()) {
     const hint = el('p', { class: 'install-hint' },
-      el('strong', {}, 'Zanim dodasz zdjęcia: '), 'Udostępnij ', el('span', { 'aria-hidden': 'true' }, '⎙'), ' → „Dodaj do ekranu początkowego”. Zdjęcia dodane tutaj w Safari nie przejdą do apki.');
+      el('strong', {}, 'Zanim dodasz zdjęcia: '), 'Udostępnij ', shareIcon(), ' → „Dodaj do ekranu początkowego”. Zdjęcia dodane tutaj w Safari nie przejdą do apki.');
     document.querySelector('.tabs').before(hint);
   }
   if (localStorage.getItem('welcomed')) return;

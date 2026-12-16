@@ -1,6 +1,7 @@
 import { tileEl } from './month.js';
 import { parseTileId } from '../tiles.js';
 import { el } from './sheet.js';
+import { photos } from '../plural.js';
 
 const PAGE = 9;
 
@@ -16,7 +17,7 @@ export function renderRok(root, _tab, state) {
   const pages = Math.ceil(items.length / PAGE);
   state.rokPage = Math.min(state.rokPage ?? 0, pages - 1);
   const page = state.rokPage;
-  const head = el('div', { class: 'month-head' }, el('h2', { 'data-month-title': '' }, 'Cały rok'), el('p', {}, el('b', {}, String(items.length - 1)), ' zdjęć'));
+  const head = el('div', { class: 'month-head' }, el('h2', { 'data-month-title': '' }, 'Cały rok'), el('p', {}, photos(items.length - 1)));
   const grid = el('div', { class: 'grid' }, items.slice(page * PAGE, page * PAGE + PAGE).map(i => tileEl(state, 'rok', i)));
   const go = d => { state.rokPage = page + d; state.rerender(); };
   const pager = pages > 1 ? el('div', { class: 'pager' },

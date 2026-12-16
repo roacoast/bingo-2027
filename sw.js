@@ -25,6 +25,7 @@ const ASSETS = [
   'src/geometry.js',
   'src/image.js',
   'src/main.js',
+  'src/plural.js',
   'src/print.js',
   'src/store.js',
   'src/tasks.js',

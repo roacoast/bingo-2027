@@ -6,8 +6,7 @@ import { MONTHS } from '../tasks.js';
 import { tileLabel } from './month.js';
 import { cropStyle } from '../crop.js';
 
-const sheetsWord = n => (n === 1 ? 'arkusz' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'arkusze' : 'arkuszy');
-const photosWord = n => (n === 1 ? 'zdjęcie' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'zdjęcia' : 'zdjęć');
+import { photos, sheets } from '../plural.js';
 
 export function initExport(app) {
   const { state, store, render } = app;
@@ -29,8 +28,8 @@ export function initExport(app) {
       el('p', { class: 'hint' }, 'Zdjęcia wyjdą jako arkusze 10×15 cm, po 2 karty 6,3×8,8 cm na arkusz.'),
       el('div', { class: 'actions' },
         fresh.length
-          ? el('button', { class: 'btn primary', onclick: () => prepare(panel, fresh) }, `Eksportuj nowe (${fresh.length} ${photosWord(fresh.length)})`)
-          : el('p', { class: 'empty-note' }, 'Nic nowego do eksportu. Wszystkie zdjęcia są już wyeksportowane.'),
+          ? el('button', { class: 'btn primary', onclick: () => prepare(panel, fresh) }, `Eksportuj nowe (${photos(fresh.length)})`)
+          : el('p', { class: 'empty-note' }, all.some(r => r.photo) ? 'Nic nowego do eksportu. Wszystkie zdjęcia są już wyeksportowane.' : 'Nie ma jeszcze zdjęć do eksportu.'),
         month.length ? el('button', { class: 'btn', onclick: () => prepare(panel, month) }, `Cały miesiąc: ${mName} (${month.length})`) : null,
         all.some(r => r.photo) ? el('button', { class: 'btn', onclick: () => pickView(panel) }, 'Zaznacz ręcznie') : null));
   }
@@ -79,8 +78,8 @@ export function initExport(app) {
       done(panel, n);
     };
     const parts = [
-      el('p', { class: 'sheet-title' }, `Do zapisu: ${n} ${sheetsWord(n)}`),
-      el('p', { class: 'hint' }, `${recs.length} ${photosWord(recs.length)}. Na następnym ekranie wybierz „Zapisz obrazy”, żeby trafiły do Zdjęć.`),
+      el('p', { class: 'sheet-title' }, `Do zapisu: ${sheets(n)}`),
+      el('p', { class: 'hint' }, `${photos(recs.length)}. Na następnym ekranie wybierz „Zapisz obrazy”, żeby trafiły do Zdjęć.`),
       note ? el('p', { class: 'warn' }, note) : null,
     ];
     if (canShare) {
@@ -88,7 +87,7 @@ export function initExport(app) {
         el('button', { class: 'btn primary', onclick: async () => {
           try { await navigator.share({ files }); await mark(); }
           catch (e) { if (e.name !== 'AbortError') console.error(e); ready(panel, recs, files, e.name === 'AbortError' ? 'Anulowano. Nic nie zostało oznaczone.' : 'Nie udało się zapisać. Spróbuj jeszcze raz.'); }
-        } }, `Zapisz ${n} ${sheetsWord(n)}`),
+        } }, `Zapisz ${sheets(n)}`),
         el('button', { class: 'btn ghost', onclick: () => menu(panel) }, 'Wróć')));
     } else {
       parts.push(el('div', { class: 'downloads' }, files.map(f => {
