@@ -1,4 +1,5 @@
 import { start } from './app.js';
+import { onNewVersion } from './update.js';
 import { initTileSheet } from './ui/tile-sheet.js';
 import { initExport } from './ui/export.js';
 import { initSettings } from './ui/settings.js';
@@ -9,11 +10,11 @@ start([initTileSheet, initExport, initSettings, initWelcome]);
 if ('serviceWorker' in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
   const loadedAt = Date.now();
-  navigator.serviceWorker.register('sw.js').catch(e => console.warn('sw', e));
-  // A new version took over: reload right away if we just opened, otherwise when the app goes to background.
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    // Check for a new version whenever the app comes back to the front.
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+  }).catch(e => console.warn('sw', e));
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!hadController) return;
-    if (Date.now() - loadedAt < 5000) location.reload();
-    else document.addEventListener('visibilitychange', () => { if (document.hidden) location.reload(); }, { once: true });
+    if (onNewVersion({ hadController, msSinceLoad: Date.now() - loadedAt }) === 'reload') location.reload();
   });
 }

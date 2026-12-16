@@ -1,5 +1,5 @@
-// Offline cache. Bump VERSION on every release so phones pick up the new files.
-const VERSION = '1';
+// Offline cache. Run `node scripts/assets.js` before every release: it refreshes ASSETS and VERSION.
+const VERSION = '7f333368d4';
 const CACHE = `bingo-${VERSION}`;
 const ASSETS = [
   './',
@@ -40,6 +40,7 @@ const ASSETS = [
   'src/ui/tabs.js',
   'src/ui/tile-sheet.js',
   'src/ui/welcome.js',
+  'src/update.js',
   'styles.css',
   'vendor/fflate.js',
   'zadania.txt',
