@@ -9,7 +9,7 @@ export async function makeBackup(records, now = new Date()) {
   for (const r of records) {
     const path = r.photo ? `photos/${r.id}.jpg` : null;
     if (path) files[path] = [new Uint8Array(await r.photo.arrayBuffer()), { level: 0 }];
-    data.records.push({ id: r.id, crop: r.crop, task: r.task, exportedAt: r.exportedAt, updatedAt: r.updatedAt, photo: path, type: r.photo?.type ?? null });
+    data.records.push({ id: r.id, crop: r.crop, task: r.task, exportedAt: r.exportedAt, updatedAt: r.updatedAt, addedAt: r.addedAt ?? null, photo: path, type: r.photo?.type ?? null });
   }
   files['data.json'] = strToU8(JSON.stringify(data));
   const name = `bingo2027-kopia-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.zip`;
@@ -28,9 +28,11 @@ export async function readBackup(file) {
   } catch { throw new NotABackup(); }
   if (data?.app !== 'bingo2027' || !Array.isArray(data.records)) throw new NotABackup();
   if (!data.records.every(r => typeof r?.id === 'string' && VALID_ID.test(r.id))) throw new NotABackup();
+  // A photo listed in data.json but missing from the zip means the copy is damaged: refuse it whole.
+  if (data.records.some(r => r.photo && !entries[r.photo])) throw new NotABackup();
   return data.records.map(r => ({
-    id: r.id, crop: r.crop ?? null, task: r.task ?? null, exportedAt: r.exportedAt ?? null, updatedAt: r.updatedAt ?? 0,
-    photo: r.photo && entries[r.photo] ? new Blob([entries[r.photo]], { type: r.type || 'image/jpeg' }) : null,
+    id: r.id, crop: r.crop ?? null, task: r.task ?? null, exportedAt: r.exportedAt ?? null, updatedAt: r.updatedAt ?? 0, addedAt: r.addedAt ?? null,
+    photo: r.photo ? new Blob([entries[r.photo]], { type: r.type || 'image/jpeg' }) : null,
   }));
 }
 

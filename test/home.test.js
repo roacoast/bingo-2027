@@ -1,0 +1,93 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { fanCards, fanLayout, nextTask, daysUntilStart, isCovered, parseRoute, routeHash, currentMonth } from '../src/home.js';
+import { parseTasks } from '../src/tasks.js';
+
+const rec = (id, addedAt, extra = {}) => ({ id, photo: { size: 1 }, addedAt, updatedAt: addedAt, ...extra });
+const tiles = list => new Map(list.map(r => [r.id, r]));
+
+test('fan: one card per month that has photos, Jan..Dec order, newest photo of each month', () => {
+  const t = tiles([rec('m03-1', 5), rec('m01-0', 1), rec('m01-4', 9), rec('rok-0', 99), { id: 'm02-0', photo: null, task: 'x' }]);
+  assert.deepEqual(fanCards(t).map(c => c.rec.id), ['m01-4', 'm03-1']);
+  assert.deepEqual(fanCards(t).map(c => c.tab), ['m01', 'm03']);
+});
+test('fan: re-cropping an old photo does not make it the newest (addedAt beats updatedAt)', () => {
+  const t = tiles([rec('m01-0', 1, { updatedAt: 500 }), rec('m01-1', 10)]);
+  assert.equal(fanCards(t)[0].rec.id, 'm01-1');
+});
+test('fan: records from old versions without addedAt fall back to updatedAt', () => {
+  const t = tiles([{ id: 'm05-0', photo: {}, updatedAt: 7 }, { id: 'm05-1', photo: {}, updatedAt: 3 }]);
+  assert.equal(fanCards(t)[0].rec.id, 'm05-0');
+});
+
+test('fan layout stays inside the screen for 1..12 cards on the narrowest iPhone', () => {
+  for (const width of [343, 358, 398]) for (let n = 1; n <= 12; n++) {
+    const L = fanLayout(n, width);
+    assert.equal(L.angles.length, n);
+    const extent = Math.max(...L.angles.map(a => Math.abs(L.radius * Math.sin(a * Math.PI / 180)))) + L.cardW / 2 + 6;
+    assert.ok(extent <= width / 2, `n=${n} w=${width} extent ${extent}`);
+    assert.ok(L.cardW >= 80, 'cards stay recognisable');
+  }
+});
+test('fan layout: symmetric, single card upright, wider spread with more cards', () => {
+  assert.deepEqual(fanLayout(1, 358).angles, [0]);
+  const a3 = fanLayout(3, 358).angles, a12 = fanLayout(12, 358).angles;
+  assert.equal(a3[0], -a3[2]);
+  assert.ok(Math.abs(a12[0]) > Math.abs(a3[0]));
+});
+
+const tasks = parseTasks('[Marzec]\nA\nB\nC\nD\nE\nF\nG\nH\nI\n[Luty]\nL1\nL2');
+test('next task: first empty tile of the current month, with its text', () => {
+  const t = tiles([rec('m03-0', 1), rec('m03-1', 2)]);
+  assert.deepEqual(nextTask({ tiles: t, tasks }, new Date('2027-03-10T12:00')), { id: 'm03-2', tab: 'm03', index: 2, label: 'C', earlier: false });
+});
+test('next task: own edited task text wins', () => {
+  const t = tiles([{ id: 'm03-0', photo: null, task: 'Moje' }]);
+  assert.equal(nextTask({ tiles: t, tasks }, new Date('2027-03-10T12:00')).label, 'Moje');
+});
+test('next task: month full → earliest earlier month with a gap; nothing left → null', () => {
+  const full = m => Array.from({ length: 9 }, (_, i) => rec(`${m}-${i}`, i));
+  const t = tiles([...full('m03'), ...full('m01')]);
+  assert.deepEqual(nextTask({ tiles: t, tasks }, new Date('2027-03-10T12:00')), { id: 'm02-0', tab: 'm02', index: 0, label: 'L1', earlier: true });
+  const all = tiles(['m01', 'm02', 'm03'].flatMap(full));
+  assert.equal(nextTask({ tiles: all, tasks }, new Date('2027-03-10T12:00')), null);
+});
+test('next task: before 2027 it is January; after 2027 there is none', () => {
+  assert.equal(nextTask({ tiles: new Map(), tasks }, new Date('2026-12-24T18:00')).tab, 'm01');
+  assert.equal(nextTask({ tiles: new Map(), tasks }, new Date('2028-01-02T10:00')), null);
+});
+
+test('countdown: Christmas Eve → 8 days, New Year → 0', () => {
+  assert.equal(daysUntilStart(new Date('2026-12-24T18:00')), 8);
+  assert.equal(daysUntilStart(new Date('2026-12-31T23:59')), 1);
+  assert.equal(daysUntilStart(new Date('2027-01-01T00:01')), 0);
+});
+
+test('currentMonth: 2027 → its month, before → m01, after → m12', () => {
+  assert.equal(currentMonth(new Date('2027-06-11T10:00')), 'm06');
+  assert.equal(currentMonth(new Date('2026-12-24T10:00')), 'm01');
+  assert.equal(currentMonth(new Date('2028-02-01T10:00')), 'm12');
+});
+
+test('covered: only future months with no photos that were not peeked', () => {
+  const now = new Date('2027-03-10T12:00');
+  assert.equal(isCovered('m03', { now, peeked: new Set(), filled: 0 }), false);
+  assert.equal(isCovered('m02', { now, peeked: new Set(), filled: 0 }), false);
+  assert.equal(isCovered('m04', { now, peeked: new Set(), filled: 0 }), true);
+  assert.equal(isCovered('m04', { now, peeked: new Set(['m04']), filled: 0 }), false);
+  assert.equal(isCovered('m04', { now, peeked: new Set(), filled: 2 }), false);
+  assert.equal(isCovered('m01', { now: new Date('2026-12-24T18:00'), peeked: new Set(), filled: 0 }), false);
+  assert.equal(isCovered('m02', { now: new Date('2026-12-24T18:00'), peeked: new Set(), filled: 0 }), true);
+  assert.equal(isCovered('m12', { now: new Date('2028-01-05T12:00'), peeked: new Set(), filled: 0 }), false);
+});
+
+test('routes: hash ↔ view', () => {
+  assert.deepEqual(parseRoute(''), { view: 'start' });
+  assert.deepEqual(parseRoute('#/'), { view: 'start' });
+  assert.deepEqual(parseRoute('#/kalendarz'), { view: 'cal' });
+  assert.deepEqual(parseRoute('#/m07'), { view: 'month', tab: 'm07' });
+  assert.deepEqual(parseRoute('#/rok'), { view: 'rok', tab: 'rok' });
+  assert.deepEqual(parseRoute('#/m13'), { view: 'start' });
+  assert.deepEqual(parseRoute('#/cokolwiek'), { view: 'start' });
+  for (const h of ['#/', '#/kalendarz', '#/m07', '#/rok']) assert.equal(routeHash(parseRoute(h)), h);
+});
