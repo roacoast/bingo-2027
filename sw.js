@@ -1,5 +1,5 @@
 // Offline cache. Run `node scripts/assets.js` before every release: it refreshes ASSETS and VERSION.
-const VERSION = '1e8b8054e2';
+const VERSION = 'c48efa2bb3';
 const CACHE = `bingo-${VERSION}`;
 const ASSETS = [
   './',
@@ -23,6 +23,7 @@ const ASSETS = [
   'src/crop.js',
   'src/export-select.js',
   'src/geometry.js',
+  'src/home.js',
   'src/image.js',
   'src/main.js',
   'src/plural.js',
@@ -31,13 +32,14 @@ const ASSETS = [
   'src/store.js',
   'src/tasks.js',
   'src/tiles.js',
+  'src/ui/calendar.js',
   'src/ui/cropper.js',
   'src/ui/export.js',
   'src/ui/month.js',
   'src/ui/rok.js',
   'src/ui/settings.js',
   'src/ui/sheet.js',
-  'src/ui/tabs.js',
+  'src/ui/start.js',
   'src/ui/tile-sheet.js',
   'src/ui/welcome.js',
   'src/update.js',

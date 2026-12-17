@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test('works offline after first visit; cache name carries VERSION', async ({ page, context }) => {
-  await page.goto('/');
+  await page.goto('/#/m01');
   await page.waitForSelector('[data-ready]');
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   await page.reload(); await page.waitForSelector('[data-ready]');

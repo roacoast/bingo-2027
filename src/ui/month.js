@@ -1,6 +1,7 @@
 import { MONTHS, TILES_PER_MONTH } from '../tasks.js';
 import { tileId } from '../tiles.js';
 import { cropStyle } from '../crop.js';
+import { el } from './sheet.js';
 
 const tilt = i => [-1.2, .8, -.4, 1, -.9, .5, -.6, 1.1, -.3][i % 9] + 'deg';
 
@@ -38,13 +39,16 @@ function tileEl(state, tab, index) {
 }
 
 export function renderMonth(root, tab, state) {
-  const m = MONTHS.find(x => x.id === tab);
-  const count = state.filledIn(tab);
-  const head = document.createElement('div'); head.className = 'month-head';
-  head.innerHTML = `<h2 data-month-title></h2><p><b>${count}</b> z ${TILES_PER_MONTH}</p>`;
-  head.querySelector('h2').textContent = m.name;
-  const grid = document.createElement('div'); grid.className = 'grid';
-  for (let i = 0; i < TILES_PER_MONTH; i++) grid.append(tileEl(state, tab, i));
+  const i = MONTHS.findIndex(x => x.id === tab);
+  const m = MONTHS[i];
+  const arrow = (d, label) => {
+    const to = MONTHS[i + d];
+    return el('button', { class: 'btn icon plain arrow', 'aria-label': to ? `${label}: ${to.name}` : label, disabled: !to,
+      onclick: () => to && state.openMonth(to.id) }, d < 0 ? '‹' : '›');
+  };
+  const head = el('div', { class: 'month-head' }, arrow(-1, 'Poprzedni miesiąc'), el('h2', { 'data-month-title': '' }, m.name), arrow(1, 'Następny miesiąc'));
+  const grid = el('div', { class: 'grid' });
+  for (let k = 0; k < TILES_PER_MONTH; k++) grid.append(tileEl(state, tab, k));
   root.replaceChildren(head, grid);
 }
 

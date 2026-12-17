@@ -15,14 +15,13 @@ test('camera input asks for the back camera', async ({ page }) => {
   await expect(page.locator('input[type=file][capture=environment]')).toHaveCount(1);
 });
 
-test('big photo is downscaled to 2400 and stored as jpeg; counter 1/108', async ({ page }) => {
+test('big photo is downscaled to 2400 and stored as jpeg; counter 1 z 9', async ({ page }) => {
   await addPhoto(page, 0);
   const p = await storedPhoto(page, 'm01-0');
   expect(Math.max(p.w, p.h)).toBe(2400);
   expect(p.type).toBe('image/jpeg');
   expect(p.crop.h).toBeCloseTo(1);
-  await expect(page.locator('[data-counter]')).toHaveText('1/108');
-  await expect(page.locator('.month-head b')).toHaveText('1');
+  await expect(page.locator('[data-month-count]')).toHaveText('1 z 9');
 });
 
 test('EXIF-rotated photo is stored upright', async ({ page }) => {
@@ -48,7 +47,7 @@ test('delete asks for confirmation then clears', async ({ page }) => {
   await page.getByRole('button', { name: 'Tak, usuń' }).click();
   await expect(page.locator('.grid .tile').first().locator('img')).toHaveCount(0);
   expect(await storedPhoto(page, 'm01-0')).toBeNull();
-  await expect(page.locator('[data-counter]')).toHaveText('0/108');
+  await expect(page.locator('[data-month-count]')).toHaveText('0 z 9');
 });
 
 test('edit task saves override shown on the tile', async ({ page }) => {
@@ -82,5 +81,6 @@ test('filling all 9 tiles shows BINGO once', async ({ page }) => {
   await expect(page.locator('.bingo')).toContainText('BINGO');
   await page.locator('.bingo').click();
   await expect(page.locator('.bingo')).toHaveCount(0);
-  await expect(page.locator('#tab-m01 .dot')).toHaveCount(1);
+  await page.getByRole('button', { name: '‹ Kalendarz' }).click();
+  await expect(page.locator('[data-cal=m01] .stamp')).toHaveText('BINGO');
 });

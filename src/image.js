@@ -1,6 +1,7 @@
 // Turn a camera/gallery file into a stored JPEG: upright (EXIF applied by the browser), longest side <= 2400.
 export const MAX_SIDE = 2400;
 export const THUMB_SIDE = 480;
+export const MINI_SIDE = 140; // calendar cells
 
 export async function decodeImage(blob) {
   const url = URL.createObjectURL(blob);
@@ -25,8 +26,9 @@ export async function normalizePhoto(file, max = MAX_SIDE) {
   g.drawImage(img, 0, 0, w, h);
   const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.85));
   const thumb = await thumbFrom(c, w, h);
+  const mini = await thumbFrom(c, w, h, MINI_SIDE);
   c.width = c.height = 0; // free memory on iOS
-  return { blob, thumb, width: w, height: h };
+  return { blob, thumb, mini, width: w, height: h };
 }
 
 async function thumbFrom(source, W, H, max = THUMB_SIDE) {
@@ -40,8 +42,8 @@ async function thumbFrom(source, W, H, max = THUMB_SIDE) {
   return blob;
 }
 
-/** Small preview for the grid, made from a stored photo. */
-export async function makeThumb(photo) {
+/** Small preview made from a stored photo (grid: THUMB_SIDE, calendar: MINI_SIDE). */
+export async function makeThumb(photo, side = THUMB_SIDE) {
   const img = await decodeImage(photo);
-  return thumbFrom(img, img.naturalWidth, img.naturalHeight);
+  return thumbFrom(img, img.naturalWidth, img.naturalHeight, side);
 }

@@ -32,7 +32,7 @@ test('records without thumbnails (e.g. restored) get one in the background', asy
 });
 
 test('backup reminder banner appears on the main screen and opens settings', async ({ page }) => {
-  await freshApp(page, { date: '2027-03-20T12:00:00' });
+  await freshApp(page, { date: '2027-03-20T12:00:00', route: '#/' });
   await page.evaluate(async () => {
     const { openStore } = await import('/src/store.js'); const s = await openStore();
     const photo = await (await fetch('/e2e/fixtures/big.jpg')).blob();
@@ -46,7 +46,7 @@ test('backup reminder banner appears on the main screen and opens settings', asy
 });
 
 test('reminder can be snoozed with "Później"', async ({ page }) => {
-  await freshApp(page, { date: '2027-03-20T12:00:00' });
+  await freshApp(page, { date: '2027-03-20T12:00:00', route: '#/' });
   await page.evaluate(async () => {
     const { openStore } = await import('/src/store.js'); const s = await openStore();
     const photo = await (await fetch('/e2e/fixtures/big.jpg')).blob();

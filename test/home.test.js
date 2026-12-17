@@ -24,9 +24,12 @@ test('fan layout stays inside the screen for 1..12 cards on the narrowest iPhone
   for (const width of [343, 358, 398]) for (let n = 1; n <= 12; n++) {
     const L = fanLayout(n, width);
     assert.equal(L.angles.length, n);
-    const extent = Math.max(...L.angles.map(a => Math.abs(L.radius * Math.sin(a * Math.PI / 180)))) + L.cardW / 2 + 6;
+    // a rotated card is wider than an upright one: (w·cos + h·sin)/2 either side of its centre
+    const extent = Math.max(...L.angles.map(a => { const r = Math.abs(a) * Math.PI / 180;
+      return L.radius * Math.sin(r) + (L.cardW * Math.cos(r) + L.cardH * Math.sin(r)) / 2; })) + 6;
     assert.ok(extent <= width / 2, `n=${n} w=${width} extent ${extent}`);
     assert.ok(L.cardW >= 80, 'cards stay recognisable');
+    assert.ok(L.height >= L.cardH && L.height < 420, 'box tall enough for the arc');
   }
 });
 test('fan layout: symmetric, single card upright, wider spread with more cards', () => {

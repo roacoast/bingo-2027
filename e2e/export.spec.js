@@ -19,7 +19,7 @@ const exported = async (page, id) => (await page.evaluate(async (id) => {
 }, id));
 
 test('Eksportuj nowe: 3 photos → 2 sheets shared, tiles marked and badged', async ({ page }) => {
-  await page.getByRole('button', { name: 'Eksportuj do druku' }).click();
+  await page.getByRole('button', { name: 'Druk' }).click();
   await page.getByRole('button', { name: /Eksportuj nowe/ }).click();
   await page.getByRole('button', { name: /Zapisz 2 arkusze/ }).click();
   await expect(page.getByText('Gotowe')).toBeVisible();
@@ -27,13 +27,13 @@ test('Eksportuj nowe: 3 photos → 2 sheets shared, tiles marked and badged', as
   for (const id of ['m01-0', 'm01-1', 'm01-2']) expect(await exported(page, id)).toBeGreaterThan(0);
   await page.keyboard.press('Escape');
   await expect(page.locator('.grid .tile .badge')).toHaveCount(3);
-  await page.getByRole('button', { name: 'Eksportuj do druku' }).click();
+  await page.getByRole('button', { name: 'Druk' }).click();
   await expect(page.getByText('Nic nowego do eksportu')).toBeVisible();
 });
 
 test('share cancelled → nothing marked', async ({ page }) => {
   await page.evaluate(() => { window.__shareReject = true; });
-  await page.getByRole('button', { name: 'Eksportuj do druku' }).click();
+  await page.getByRole('button', { name: 'Druk' }).click();
   await page.getByRole('button', { name: /Eksportuj nowe/ }).click();
   await page.getByRole('button', { name: /Zapisz 2 arkusze/ }).click();
   await expect(page.getByRole('button', { name: /Zapisz 2 arkusze/ })).toBeVisible();
@@ -41,7 +41,7 @@ test('share cancelled → nothing marked', async ({ page }) => {
 });
 
 test('manual selection exports only chosen tiles', async ({ page }) => {
-  await page.getByRole('button', { name: 'Eksportuj do druku' }).click();
+  await page.getByRole('button', { name: 'Druk' }).click();
   await page.getByRole('button', { name: 'Zaznacz ręcznie' }).click();
   await page.getByRole('checkbox', { name: 'Zadanie 2' }).check();
   await page.getByRole('button', { name: /Eksportuj zaznaczone \(1\)/ }).click();
@@ -57,14 +57,14 @@ test('whole month exports filled tiles in pocket order, including already export
     const r = await s.get('m01-0'); await s.put({ ...r, exportedAt: 1 });
   });
   await page.reload(); await page.waitForSelector('[data-ready]');
-  await page.getByRole('button', { name: 'Eksportuj do druku' }).click();
+  await page.getByRole('button', { name: 'Druk' }).click();
   await page.getByRole('button', { name: /Cały miesiąc: Styczeń/ }).click();
   await page.getByRole('button', { name: /Zapisz 2 arkusze/ }).click();
   await expect(page.getByText('Gotowe')).toBeVisible();
 });
 
 test('undo printed mark from the tile sheet', async ({ page }) => {
-  await page.getByRole('button', { name: 'Eksportuj do druku' }).click();
+  await page.getByRole('button', { name: 'Druk' }).click();
   await page.getByRole('button', { name: /Eksportuj nowe/ }).click();
   await page.getByRole('button', { name: /Zapisz 2 arkusze/ }).click();
   await page.keyboard.press('Escape');

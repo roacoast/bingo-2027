@@ -8,7 +8,7 @@ test('a hanging zadania.txt does not block the grid; tasks fill in when they arr
   await page.clock.setFixedTime(new Date('2027-01-05T12:00:00'));
   await page.addInitScript(() => localStorage.setItem('welcomed', '1'));
   const t0 = Date.now();
-  await page.goto('/');
+  await page.goto('/#/m01');
   await page.waitForSelector('[data-ready]', { timeout: 4000 });
   expect(Date.now() - t0).toBeLessThan(4000);
   await expect(page.locator('.grid .tile')).toHaveCount(9);

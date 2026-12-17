@@ -1,12 +1,12 @@
 // Tile records live in IndexedDB on the phone only.
-// TileRecord = { id, photo: Blob|null, thumb?: Blob|null, crop: {x,y,w,h}|null, task: string|null, exportedAt: number|null, updatedAt: number }
+// TileRecord = { id, photo: Blob|null, thumb?: Blob|null, mini?: Blob|null, addedAt?: number, crop: {x,y,w,h}|null, task: string|null, exportedAt: number|null, updatedAt: number }
 const DB = 'bingo2027', OS = 'tiles';
 
 // Photos are stored as raw bytes, not Blobs: WebKit refuses Blobs in IndexedDB in some modes.
 const packBlob = async b => (b instanceof Blob ? { bytes: await b.arrayBuffer(), type: b.type || 'image/jpeg' } : null);
 const unpackBlob = p => (p ? new Blob([p.bytes], { type: p.type }) : null);
-async function pack(rec) { return { ...rec, photo: await packBlob(rec.photo), thumb: await packBlob(rec.thumb) }; }
-function unpack(rec) { return rec && { ...rec, photo: unpackBlob(rec.photo), thumb: unpackBlob(rec.thumb) }; }
+async function pack(rec) { return { ...rec, photo: await packBlob(rec.photo), thumb: await packBlob(rec.thumb), mini: await packBlob(rec.mini) }; }
+function unpack(rec) { return rec && { ...rec, photo: unpackBlob(rec.photo), thumb: unpackBlob(rec.thumb), mini: unpackBlob(rec.mini) }; }
 
 const req = r => new Promise((ok, fail) => { r.onsuccess = () => ok(r.result); r.onerror = () => fail(r.error); });
 
@@ -24,7 +24,9 @@ export async function openStore() {
   function run(mode, fn) {
     return new Promise((ok, fail) => {
       const t = db.transaction(OS, mode);
-      const out = fn(t.objectStore(OS));
+      let out;
+      // A request that throws (e.g. a record without id) must roll back everything queued before it.
+      try { out = fn(t.objectStore(OS)); } catch (e) { try { t.abort(); } catch {} fail(e); return; }
       t.oncomplete = async () => ok(await out);
       t.onerror = () => fail(t.error);
       t.onabort = () => fail(t.error || new Error('transaction aborted'));

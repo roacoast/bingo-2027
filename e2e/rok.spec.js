@@ -4,7 +4,7 @@ import { freshApp } from './helpers.js';
 test('Rok tab: one empty tile, grows by one, pages of 9', async ({ page }) => {
   test.setTimeout(60_000);
   await freshApp(page);
-  await page.getByRole('tab', { name: 'Rok' }).click();
+  await page.getByRole('link', { name: 'Cały rok' }).click();
   await expect(page.locator('[data-month-title]')).toHaveText('Cały rok');
   await expect(page.locator('.grid .tile')).toHaveCount(1);
   // add 9 photos directly to the store
@@ -14,7 +14,7 @@ test('Rok tab: one empty tile, grows by one, pages of 9', async ({ page }) => {
     for (let i = 0; i < 9; i++) await s.put({ id: 'rok-' + i, photo, crop: { x: .2, y: 0, w: .6248, h: 1 }, task: null, exportedAt: null, updatedAt: i });
   });
   await page.reload(); await page.waitForSelector('[data-ready]');
-  await page.getByRole('tab', { name: 'Rok' }).click();
+  await page.getByRole('link', { name: 'Cały rok' }).click();
   await expect(page.locator('.grid .tile img')).toHaveCount(9);
   await expect(page.locator('[data-pager]')).toHaveText('1/2');
   await page.getByRole('button', { name: 'Następna strona' }).click();
@@ -28,12 +28,13 @@ test('Rok tab: one empty tile, grows by one, pages of 9', async ({ page }) => {
   await expect(page.locator('.grid .tile')).toHaveCount(2);
   await expect(page.locator('[data-pager]')).toHaveText('2/2');
   // counter counts only months
-  await expect(page.locator('[data-counter]')).toHaveText('0/108');
+  await page.getByRole('link', { name: 'Kalendarz' }).click();
+  await expect(page.locator('[data-counter]')).toHaveText('0 z 108');
 });
 
 test('Rok tile has no task text and no edit-task button', async ({ page }) => {
   await freshApp(page);
-  await page.getByRole('tab', { name: 'Rok' }).click();
+  await page.getByRole('link', { name: 'Cały rok' }).click();
   await page.locator('.grid .tile').first().click();
   await expect(page.getByRole('button', { name: 'Edytuj zadanie' })).toHaveCount(0);
 });

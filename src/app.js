@@ -1,32 +1,41 @@
 import { parseTasks, MONTHS, TILES_PER_MONTH } from './tasks.js';
 import { parseTileId } from './tiles.js';
-import { renderTabs } from './ui/tabs.js';
+import { parseRoute, routeHash, currentMonth } from './home.js';
+import { renderStart } from './ui/start.js';
+import { renderCalendar, openMonth } from './ui/calendar.js';
 import { renderMonth } from './ui/month.js';
 import { renderRok } from './ui/rok.js';
 import { openStore, requestPersistence } from './store.js';
 import { currentSheet, el } from './ui/sheet.js';
-import { makeThumb } from './image.js';
+import { makeThumb, THUMB_SIDE, MINI_SIDE } from './image.js';
 import { shouldRemind } from './remind.js';
-
-export function defaultTab(now = new Date()) {
-  return now.getFullYear() === 2027 ? MONTHS[now.getMonth()].id : 'm01';
-}
+import { photos } from './plural.js';
 
 const thumbs = new Map();
 export const state = {
   tasks: parseTasks(''),
   tiles: new Map(),
-  tab: defaultTab(),
+  route: parseRoute(location.hash),
+  tab: currentMonth(),
   fresh: null,
   rokPage: 0,
   rerender: () => render(),
-  thumbUrl(rec) {
-    const src = rec.thumb || rec.photo;
-    const hit = thumbs.get(rec.id);
+  go(route) {
+    const h = routeHash(route);
+    if (location.hash === h || (h === '#/' && !location.hash)) { state.route = route; render(); }
+    else location.hash = h;
+  },
+  openMonth: tab => openMonth(state, tab),
+  pickPhoto: () => {},
+  /** Object URL for a record's preview: 'thumb' (grid, 480 px) or 'mini' (calendar, ~140 px). */
+  thumbUrl(rec, kind = 'thumb') {
+    const src = (kind === 'mini' && rec.mini) || rec.thumb || rec.photo;
+    const key = rec.id + ':' + kind;
+    const hit = thumbs.get(key);
     if (hit && hit.blob === src) return hit.url;
     if (hit) URL.revokeObjectURL(hit.url);
     const url = URL.createObjectURL(src);
-    thumbs.set(rec.id, { blob: src, url });
+    thumbs.set(key, { blob: src, url });
     return url;
   },
   filledIn(tab) {
@@ -39,16 +48,41 @@ export const state = {
   },
 };
 
-const views = { month: renderMonth, rok: renderRok };
+const views = { start: renderStart, cal: renderCalendar, month: renderMonth, rok: renderRok };
 export function registerView(name, fn) { views[name] = fn; }
 
-export function render() {
+const brand = () => el('h1', { class: 'brand' }, 'Bingo ', el('span', {}, '2027'));
+
+function renderTop(route) {
+  const left = document.querySelector('[data-top-left]'), right = document.querySelector('[data-top-right]');
   const total = MONTHS.reduce((n, m) => n + Math.min(state.filledIn(m.id), TILES_PER_MONTH), 0);
-  document.querySelector('[data-counter]').textContent = `${total}/${MONTHS.length * TILES_PER_MONTH}`;
-  renderTabs(document.querySelector('.tabs'), state.tab, { done: state.monthDone(), onSelect: tab => { if (tab === 'rok' && state.tab !== 'rok') state.rokPage = 0; state.tab = tab; render(); } });
-  renderReminder();
-  const view = document.getElementById('view');
-  (state.tab === 'rok' && views.rok ? views.rok : views.month)(view, state.tab, state);
+  if (route.view === 'start') {
+    left.replaceChildren(brand());
+    right.replaceChildren(el('span', { class: 'today' }, new Date().toLocaleDateString('pl-PL', { weekday: 'short', day: 'numeric', month: 'long' })));
+  } else if (route.view === 'cal') {
+    left.replaceChildren(el('h1', { class: 'brand' }, 'Kalendarz'));
+    right.replaceChildren(el('span', { class: 'count', 'data-counter': '' }, `${total} z ${MONTHS.length * TILES_PER_MONTH}`));
+  } else if (route.view === 'month') {
+    left.replaceChildren(el('button', { class: 'back', onclick: () => state.go({ view: 'cal' }) }, '‹ Kalendarz'));
+    right.replaceChildren(el('span', { class: 'count', 'data-month-count': '' }, `${state.filledIn(route.tab)} z ${TILES_PER_MONTH}`));
+  } else {
+    left.replaceChildren(el('h1', { class: 'brand' }, 'Cały rok'));
+    const n = [...state.tiles.values()].filter(r => r.photo && parseTileId(r.id).tab === 'rok').length;
+    right.replaceChildren(el('span', { class: 'count' }, photos(n)));
+  }
+  for (const a of document.querySelectorAll('[data-nav]')) {
+    const on = a.dataset.nav === route.view || (a.dataset.nav === 'cal' && route.view === 'month');
+    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  }
+}
+
+export function render() {
+  const route = state.route;
+  state.tab = route.tab ?? currentMonth();
+  document.body.dataset.view = route.view;
+  renderTop(route);
+  if (route.view === 'start') renderReminder(); else document.getElementById('notice').replaceChildren();
+  views[route.view](document.getElementById('view'), state.tab, state);
   state.fresh = null;
 }
 
@@ -66,19 +100,21 @@ function renderReminder() {
       el('button', { class: 'btn primary', onclick: () => document.querySelector('[data-action=settings]').click() }, 'Zrób kopię'))));
 }
 
-/** Make missing grid thumbnails one by one (after a restore or for old records). */
+/** Make missing previews one by one (after a restore or for records from older versions). */
 export async function ensureThumbs() {
+  let changed = false;
   for (const rec of [...state.tiles.values()]) {
-    if (!rec.photo || rec.thumb) continue;
+    if (!rec.photo || (rec.thumb && rec.mini)) continue;
     try {
-      const thumb = await makeThumb(rec.photo);
+      const thumb = rec.thumb ?? await makeThumb(rec.photo, THUMB_SIDE);
+      const mini = rec.mini ?? await makeThumb(rec.photo, MINI_SIDE);
       const cur = state.tiles.get(rec.id);
       if (cur?.photo !== rec.photo) continue;
-      const next = { ...cur, thumb };
-      await app.store.put(next); state.tiles.set(rec.id, next);
+      const next = { ...cur, thumb, mini };
+      await app.store.put(next); state.tiles.set(rec.id, next); changed = true;
     } catch (e) { console.warn('thumb', rec.id, e); }
   }
-  render();
+  if (changed) render();
 }
 
 async function loadTasks() {
@@ -97,11 +133,14 @@ export const app = {
 export async function start(features = []) {
   app.store = await openStore();
   for (const rec of await app.store.all()) state.tiles.set(rec.id, rec);
-  // Never wait long for zadania.txt: on a weak connection draw the grid now and fill tasks in later.
+  // Never wait long for zadania.txt: on a weak connection draw now and fill tasks in later.
   const tasks = loadTasks();
   const inTime = await Promise.race([tasks.then(() => true), new Promise(r => setTimeout(() => r(false), 1500))]);
   if (!inTime) tasks.then(() => render());
   for (const f of features) await f(app);
+  addEventListener('hashchange', () => { state.route = parseRoute(location.hash); currentSheet()?.close(); render(); scrollTo(0, 0); });
+  // Back from the background on another day: today's month, date and next task may have changed.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !currentSheet()) render(); });
   render();
   document.body.dataset.ready = '1';
   app.afterStart?.();

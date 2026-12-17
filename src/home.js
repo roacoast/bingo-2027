@@ -17,14 +17,18 @@ export function fanCards(tiles) {
   return MONTHS.filter(m => best.has(m.id)).map(m => ({ tab: m.id, rec: best.get(m.id) }));
 }
 
-/** Card width, pivot radius and angles so the whole fan fits in `width` px. */
+export const cardHeight = w => (w - 12) * 792 / 660 + 6 + 28; // photo window + top border + caption
+
+/** Card size, pivot radius (centre of card → pivot), angles and box height so the fan fits in `width` px. */
 export function fanLayout(n, width) {
-  if (n <= 1) return { cardW: Math.min(170, width * 0.5), radius: 0, angles: [0] };
-  const cardW = Math.max(84, 170 - (n - 1) * 7);
-  const max = Math.min(32, 6 + (n - 1) * 2.6);
-  const fit = (width / 2 - cardW / 2 - 7) / Math.sin(max * Math.PI / 180);
-  const radius = Math.min(fit, cardW * 3.2);
-  return { cardW, radius, angles: Array.from({ length: n }, (_, i) => -max + (2 * max * i) / (n - 1)) };
+  const rad = d => d * Math.PI / 180;
+  if (n <= 1) { const cardW = Math.min(170, width * 0.5), cardH = cardHeight(cardW); return { cardW, cardH, radius: 0, angles: [0], height: cardH + 16 }; }
+  const cardW = Math.max(84, 170 - (n - 1) * 7), cardH = cardHeight(cardW);
+  const max = Math.min(28, 6 + (n - 1) * 2.4), r = rad(max);
+  const half = (cardW * Math.cos(r) + cardH * Math.sin(r)) / 2;
+  const radius = Math.min((width / 2 - 7 - half) / Math.sin(r), cardW * 3.2);
+  const height = cardH + radius * (1 - Math.cos(r)) + (cardW / 2) * Math.sin(r) + 16;
+  return { cardW, cardH, radius, angles: Array.from({ length: n }, (_, i) => -max + (2 * max * i) / (n - 1)), height };
 }
 
 /** Month id shown as "now": the 2027 month, January before 2027, December after. */

@@ -13,19 +13,25 @@ export function initTileSheet(app) {
   let pendingId = null;
 
   const pick = (input, id) => { pendingId = id; input.value = ''; input.click(); };
+  // Start screen buttons open the camera / gallery straight away (must run inside the tap).
+  state.pickPhoto = (kind, id) => pick(kind === 'camera' ? camera : gallery, id);
 
   async function onFile(e) {
     const file = e.target.files?.[0];
     const id = pendingId; pendingId = null;
     if (!file || !id) return;
+    const busy = el('p', { class: 'sheet-title busy' }, 'Wywołuję zdjęcie…');
+    // Picked from the start screen there is no sheet yet: open one so she sees it working.
+    if (!document.querySelector('.sheet')) openSheet(p => p.replaceChildren(busy), { label: 'Zdjęcie' });
     const sheet = document.querySelector('.sheet');
-    sheet?.replaceChildren(el('p', { class: 'sheet-title busy' }, 'Wywołuję zdjęcie…'));
+    sheet.replaceChildren(busy);
     try {
-      const { blob, thumb, width, height } = await normalizePhoto(file);
+      const { blob, thumb, mini, width, height } = await normalizePhoto(file);
       const { tab } = parseTileId(id);
       const before = state.filledIn(tab);
       const old = state.tiles.get(id);
-      const rec = { id, photo: blob, thumb, crop: defaultCrop(width, height), task: old?.task ?? null, exportedAt: null, updatedAt: Date.now() };
+      const now = Date.now();
+      const rec = { id, photo: blob, thumb, mini, crop: defaultCrop(width, height), task: old?.task ?? null, exportedAt: null, updatedAt: now, addedAt: now };
       await store.put(rec);
       state.tiles.set(id, rec);
       state.fresh = id;
@@ -35,9 +41,11 @@ export function initTileSheet(app) {
       if (tab !== 'rok' && before === TILES_PER_MONTH - 1 && state.filledIn(tab) === TILES_PER_MONTH) showBingo(tab);
     } catch (err) {
       console.error(err);
-      sheet?.replaceChildren(el('p', { class: 'sheet-title' }, 'Nie udało się wczytać zdjęcia.'),
+      const msg = (p, close) => p.replaceChildren(el('p', { class: 'sheet-title' }, 'Nie udało się wczytać zdjęcia.'),
         el('p', { class: 'hint' }, 'Spróbuj inne zdjęcie albo zrób nowe.'),
         el('button', { class: 'btn', onclick: () => app.closeSheet() }, 'Zamknij'));
+      const open = document.querySelector('.sheet');
+      if (open) msg(open); else openSheet(msg, { label: 'Zdjęcie' });
     }
   }
   camera.addEventListener('change', onFile);

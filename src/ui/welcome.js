@@ -15,7 +15,7 @@ export async function initWelcome(app) {
   if (!isInstalled() && isIOS()) {
     const hint = el('p', { class: 'install-hint' },
       el('strong', {}, 'Zanim dodasz zdjęcia: '), 'Udostępnij ', shareIcon(), ' → „Dodaj do ekranu początkowego”. Zdjęcia dodane tutaj w Safari nie przejdą do apki.');
-    document.querySelector('.tabs').before(hint);
+    document.querySelector('.top').after(hint);
   }
   if (localStorage.getItem('welcomed')) return;
   let text = '';

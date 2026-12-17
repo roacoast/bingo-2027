@@ -9,7 +9,7 @@ test('no stray "null" text in settings and export sheets', async ({ page }) => {
   expect(await page.getByRole('dialog').innerText()).not.toContain('null');
   await page.keyboard.press('Escape');
   await addPhoto(page, 0);
-  await page.getByRole('button', { name: 'Eksportuj do druku' }).click();
+  await page.getByRole('button', { name: 'Druk' }).click();
   await page.getByRole('button', { name: /Eksportuj nowe/ }).click();
   await expect(page.getByRole('button', { name: /Zapisz 1 arkusz/ })).toBeVisible();
   expect(await page.getByRole('dialog').innerText()).not.toContain('null');

@@ -1,7 +1,10 @@
-export async function freshApp(page, { date = '2027-03-10T12:00:00', welcomed = true } = {}) {
+// route: hash to open; default = the board of the date's month (January before 2027). Pass '#/' for the start screen.
+export async function freshApp(page, { date = '2027-03-10T12:00:00', welcomed = true, route } = {}) {
+  const d = new Date(date);
+  route ??= d.getFullYear() === 2027 ? `#/m${String(d.getMonth() + 1).padStart(2, '0')}` : '#/m01';
   await page.clock.setFixedTime(new Date(date));
   await page.addInitScript((w) => { if (w) localStorage.setItem('welcomed', '1'); else if (!sessionStorage.getItem('seen')) { localStorage.removeItem('welcomed'); sessionStorage.setItem('seen', '1'); } }, welcomed);
-  await page.goto('/');
+  await page.goto('/' + route);
   await page.waitForSelector('[data-ready]');
 }
 
