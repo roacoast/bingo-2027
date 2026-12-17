@@ -1,5 +1,5 @@
 // Offline cache. Run `node scripts/assets.js` before every release: it refreshes ASSETS and VERSION.
-const VERSION = '4cf1a4de32';
+const VERSION = 'e745f77559';
 const CACHE = `bingo-${VERSION}`;
 const ASSETS = [
   './',

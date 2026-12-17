@@ -42,6 +42,14 @@ async function thumbFrom(source, W, H, max = THUMB_SIDE) {
   return blob;
 }
 
+/** Both previews from one decode of a stored photo. */
+export async function makeThumbs(photo) {
+  const img = await decodeImage(photo);
+  const thumb = await thumbFrom(img, img.naturalWidth, img.naturalHeight, THUMB_SIDE);
+  const mini = await thumbFrom(img, img.naturalWidth, img.naturalHeight, MINI_SIDE);
+  return { thumb, mini };
+}
+
 /** Small preview made from a stored photo (grid: THUMB_SIDE, calendar: MINI_SIDE). */
 export async function makeThumb(photo, side = THUMB_SIDE) {
   const img = await decodeImage(photo);

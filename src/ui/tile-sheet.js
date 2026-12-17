@@ -1,4 +1,4 @@
-import { el, openSheet } from './sheet.js';
+import { el, openSheet, currentSheet } from './sheet.js';
 import { buildCropper } from './cropper.js';
 import { normalizePhoto } from '../image.js';
 import { defaultCrop, cropStyle } from '../crop.js';
@@ -25,6 +25,7 @@ export function initTileSheet(app) {
     if (!document.querySelector('.sheet')) openSheet(p => p.replaceChildren(busy), { label: 'Zdjęcie' });
     const sheet = document.querySelector('.sheet');
     sheet.replaceChildren(busy);
+    const mine = currentSheet(); // close only this sheet later, never one she opened meanwhile
     try {
       const { blob, thumb, mini, width, height } = await normalizePhoto(file);
       const { tab } = parseTileId(id);
@@ -35,7 +36,7 @@ export function initTileSheet(app) {
       await store.put(rec);
       state.tiles.set(id, rec);
       state.fresh = id;
-      app.closeSheet();
+      if (currentSheet() === mine) app.closeSheet();
       app.afterChange?.(id);
       render();
       if (tab !== 'rok' && before === TILES_PER_MONTH - 1 && state.filledIn(tab) === TILES_PER_MONTH) showBingo(tab);
@@ -116,7 +117,7 @@ export function initTileSheet(app) {
         el('button', { class: 'btn', onclick: () => mainView(panel, id) }, 'Nie'),
         el('button', { class: 'btn danger', onclick: async () => {
           const rec = state.tiles.get(id);
-          if (rec?.task) await save({ ...rec, photo: null, thumb: null, crop: null, exportedAt: null, updatedAt: Date.now() });
+          if (rec?.task) await save({ ...rec, photo: null, thumb: null, mini: null, addedAt: null, crop: null, exportedAt: null, updatedAt: Date.now() });
           else { await store.delete(id); state.tiles.delete(id); }
           render(); app.closeSheet();
         } }, 'Tak, usuń')));

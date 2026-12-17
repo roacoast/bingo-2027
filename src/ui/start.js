@@ -28,9 +28,9 @@ function fan(root, state, now) {
   const L = fanLayout(cards.length, width);
   box.style.height = L.height + 'px';
   cards.forEach(({ tab, rec }, i) => {
-    const img = el('img', { alt: '', loading: 'lazy', decoding: 'async' });
-    img.src = state.thumbUrl(rec);
-    if (rec.crop) img.style.cssText = cropStyle(rec.crop);
+    const url = state.thumbUrl(rec, 'fan');
+    const img = url ? el('img', { alt: '', loading: 'lazy', decoding: 'async' }) : null;
+    if (img) { img.src = url; if (rec.crop) img.style.cssText = cropStyle(rec.crop); }
     box.append(el('div', { class: 'fcard', 'data-fan-card': tab,
       style: `width:${L.cardW}px;margin-left:${-L.cardW / 2}px;transform-origin:50% ${L.cardH / 2 + L.radius}px;transform:rotate(${L.angles[i].toFixed(2)}deg)` },
       el('div', { class: 'fph' }, img), el('span', { class: 'fcap' }, monthName(tab))));

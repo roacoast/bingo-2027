@@ -7,7 +7,7 @@ import { renderMonth } from './ui/month.js';
 import { renderRok } from './ui/rok.js';
 import { openStore, requestPersistence } from './store.js';
 import { currentSheet, el } from './ui/sheet.js';
-import { makeThumb, THUMB_SIDE, MINI_SIDE } from './image.js';
+import { makeThumb, makeThumbs, MINI_SIDE } from './image.js';
 import { shouldRemind } from './remind.js';
 import { photos } from './plural.js';
 
@@ -27,9 +27,12 @@ export const state = {
   },
   openMonth: tab => openMonth(state, tab),
   pickPhoto: () => {},
-  /** Object URL for a record's preview: 'thumb' (grid, 480 px) or 'mini' (calendar, ~140 px). */
+  /** Object URL for a record's preview: 'thumb' (grid, 480 px), 'mini' (calendar, ~140 px) or 'fan'.
+   *  The calendar and fan never fall back to the full photo (up to 108 of them would not fit in iPhone memory):
+   *  they get null until ensureThumbs has made the preview. The 9-tile grid may use the photo meanwhile. */
   thumbUrl(rec, kind = 'thumb') {
-    const src = (kind === 'mini' && rec.mini) || rec.thumb || rec.photo;
+    const src = kind === 'mini' ? rec.mini || rec.thumb : kind === 'fan' ? rec.thumb : rec.thumb || rec.photo;
+    if (!src) return null;
     const key = rec.id + ':' + kind;
     const hit = thumbs.get(key);
     if (hit && hit.blob === src) return hit.url;
@@ -103,16 +106,18 @@ function reminder() {
 
 /** Make missing previews one by one (after a restore or for records from older versions). */
 export async function ensureThumbs() {
-  let changed = false;
+  let changed = 0;
   for (const rec of [...state.tiles.values()]) {
     if (!rec.photo || (rec.thumb && rec.mini)) continue;
     try {
-      const thumb = rec.thumb ?? await makeThumb(rec.photo, THUMB_SIDE);
-      const mini = rec.mini ?? await makeThumb(rec.photo, MINI_SIDE);
+      const made = rec.thumb ? null : await makeThumbs(rec.photo); // one decode for both sizes
+      const thumb = rec.thumb ?? made.thumb;
+      const mini = rec.mini ?? made?.mini ?? await makeThumb(rec.thumb, MINI_SIDE);
       const cur = state.tiles.get(rec.id);
       if (cur?.photo !== rec.photo) continue;
       const next = { ...cur, thumb, mini };
-      await app.store.put(next); state.tiles.set(rec.id, next); changed = true;
+      await app.store.put(next); state.tiles.set(rec.id, next); changed++;
+      if (changed % 6 === 0 && !currentSheet()) render(); // show previews as they come, not only at the end
     } catch (e) { console.warn('thumb', rec.id, e); }
   }
   if (changed) render();
@@ -139,7 +144,7 @@ export async function start(features = []) {
   const inTime = await Promise.race([tasks.then(() => true), new Promise(r => setTimeout(() => r(false), 1500))]);
   if (!inTime) tasks.then(() => render());
   for (const f of features) await f(app);
-  addEventListener('hashchange', () => { state.route = parseRoute(location.hash); currentSheet()?.close(); render(); scrollTo(0, 0); });
+  addEventListener('hashchange', () => { const next = parseRoute(location.hash); if (next.view === 'rok' && state.route.view !== 'rok') state.rokPage = 0; state.route = next; currentSheet()?.close(); render(); scrollTo(0, 0); });
   // Back from the background on another day: today's month, date and next task may have changed.
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !currentSheet()) render(); });
   render();

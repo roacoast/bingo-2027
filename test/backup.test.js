@@ -26,3 +26,13 @@ test('records without a photo (only an edited task) still restore', async () => 
   assert.equal(r.photo, null);
   assert.equal(r.task, 'Moje');
 });
+
+test('a data.json pointing at a built-in name ("constructor") is not a valid photo', async () => {
+  const f = await makeBackup([{ id: 'm01-0', photo: photo(), updatedAt: 1 }]);
+  const entries = unzipSync(new Uint8Array(await f.arrayBuffer()));
+  const data = JSON.parse(new TextDecoder().decode(entries['data.json']));
+  data.records[0].photo = 'constructor';
+  entries['data.json'] = strToU8(JSON.stringify(data));
+  delete entries['photos/m01-0.jpg'];
+  await assert.rejects(readBackup(new File([zipSync(entries)], 'k.zip')), NotABackup);
+});

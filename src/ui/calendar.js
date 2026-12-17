@@ -32,9 +32,10 @@ export function renderCalendar(root, _tab, state) {
     const covered = isCovered(m.id, { now, peeked: seen, filled: n });
     const cells = Array.from({ length: TILES_PER_MONTH }, (_, i) => {
       const rec = state.tiles.get(tileId(m.id, i));
-      if (!rec?.photo) return el('span', { class: 'mcell' });
+      const url = rec?.photo && state.thumbUrl(rec, 'mini');
+      if (!url) return el('span', { class: 'mcell' + (rec?.photo ? ' on' : '') });
       const img = el('img', { alt: '', loading: 'lazy', decoding: 'async' });
-      img.src = state.thumbUrl(rec, 'mini');
+      img.src = url;
       if (rec.crop) img.style.cssText = cropStyle(rec.crop);
       return el('span', { class: 'mcell on' }, img);
     });
