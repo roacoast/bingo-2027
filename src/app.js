@@ -81,23 +81,24 @@ export function render() {
   state.tab = route.tab ?? currentMonth();
   document.body.dataset.view = route.view;
   renderTop(route);
-  if (route.view === 'start') renderReminder(); else document.getElementById('notice').replaceChildren();
+  document.getElementById('notice').replaceChildren();
   views[route.view](document.getElementById('view'), state.tab, state);
+  // On the start screen the backup reminder sits under the task, so the task's buttons stay in view.
+  if (route.view === 'start') document.querySelector('.start')?.append(reminder() ?? '');
   state.fresh = null;
 }
 
 const DAY = 86400000;
-function renderReminder() {
-  const box = document.getElementById('notice');
+function reminder() {
   const show = shouldRemind({ records: [...state.tiles.values()], lastBackup: Number(localStorage.getItem('lastBackup')) || null,
     snoozeUntil: Number(localStorage.getItem('remindSnooze')) || null, now: Date.now() });
-  if (!show) { box.replaceChildren(); return; }
+  if (!show) return null;
   const last = Number(localStorage.getItem('lastBackup'));
-  box.replaceChildren(el('div', { class: 'remind', role: 'status' },
+  return el('div', { class: 'remind', role: 'status' },
     el('p', {}, last ? `Ostatnia kopia zapasowa: ${new Date(last).toLocaleDateString('pl-PL')}. Zrób nową, żeby nie stracić zdjęć.` : 'Zdjęcia są tylko w tym telefonie. Zrób kopię zapasową, żeby ich nie stracić.'),
     el('div', { class: 'row' },
       el('button', { class: 'btn', onclick: () => { localStorage.setItem('remindSnooze', String(Date.now() + 7 * DAY)); render(); } }, 'Później'),
-      el('button', { class: 'btn primary', onclick: () => document.querySelector('[data-action=settings]').click() }, 'Zrób kopię'))));
+      el('button', { class: 'btn primary', onclick: () => document.querySelector('[data-action=settings]').click() }, 'Zrób kopię')));
 }
 
 /** Make missing previews one by one (after a restore or for records from older versions). */

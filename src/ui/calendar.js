@@ -12,7 +12,7 @@ export function openMonth(state, tab) {
   if (!isCovered(tab, { now, peeked: peeked(), filled: state.filledIn(tab) })) return state.go({ view: 'month', tab });
   const name = MONTHS.find(m => m.id === tab).name;
   openSheet((panel, close) => panel.replaceChildren(
-    el('p', { class: 'sheet-title' }, `Zajrzeć do miesiąca ${name.toLowerCase()} wcześniej?`),
+    el('p', { class: 'sheet-title' }, `Zajrzeć wcześniej do zadań na ${name.toLowerCase()}?`),
     el('p', { class: 'hint' }, 'Zadania na kolejne miesiące są niespodzianką.'),
     el('div', { class: 'row' },
       el('button', { class: 'btn', onclick: close }, 'Nie teraz'),

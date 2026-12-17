@@ -22,8 +22,8 @@ export const cardHeight = w => (w - 12) * 792 / 660 + 6 + 28; // photo window + 
 /** Card size, pivot radius (centre of card → pivot), angles and box height so the fan fits in `width` px. */
 export function fanLayout(n, width) {
   const rad = d => d * Math.PI / 180;
-  if (n <= 1) { const cardW = Math.min(170, width * 0.5), cardH = cardHeight(cardW); return { cardW, cardH, radius: 0, angles: [0], height: cardH + 16 }; }
-  const cardW = Math.max(84, 170 - (n - 1) * 7), cardH = cardHeight(cardW);
+  if (n <= 1) { const cardW = Math.min(150, width * 0.45), cardH = cardHeight(cardW); return { cardW, cardH, radius: 0, angles: [0], height: cardH + 16 }; }
+  const cardW = Math.max(84, 146 - (n - 1) * 5.5), cardH = cardHeight(cardW);
   const max = Math.min(28, 6 + (n - 1) * 2.4), r = rad(max);
   const half = (cardW * Math.cos(r) + cardH * Math.sin(r)) / 2;
   const radius = Math.min((width / 2 - 7 - half) / Math.sin(r), cardW * 3.2);
