@@ -1,5 +1,6 @@
 import { MONTHS } from '../tasks.js';
-import { fanCards, fanLayout, nextTask, daysUntilStart } from '../home.js';
+import { fanCards, fanLayout, nextTask, daysUntilStart, currentMonth, showsPadlock } from '../home.js';
+import { opened, padlockSvg } from './calendar.js';
 import { cropStyle } from '../crop.js';
 import { el } from './sheet.js';
 import { rokItems } from './rok.js';
@@ -39,6 +40,17 @@ function fan(root, state, now) {
 }
 
 function taskCard(state, now) {
+  if (now.getFullYear() < 2027) return el('section', { class: 'task-card', 'data-next': 'locked' },
+    el('p', { class: 'kicker' }, 'Pierwsze zadania'),
+    el('p', { class: 'task-text' }, 'Styczeń otworzy się 1 stycznia'),
+    el('div', { class: 'row' }, el('button', { class: 'btn primary', onclick: () => state.go({ view: 'cal' }) }, 'Zobacz kłódki')));
+  const cur = currentMonth(now);
+  if (now.getFullYear() === 2027 && showsPadlock(cur, { now, opened: opened(), filled: state.filledIn(cur) })) {
+    return el('section', { class: 'task-card new-month', 'data-next': 'unlock' },
+      el('p', { class: 'kicker' }, 'Nowy miesiąc'),
+      el('p', { class: 'task-text' }, `${MONTHS.find(m => m.id === cur).name} już czeka`),
+      el('div', { class: 'row' }, el('button', { class: 'btn primary', onclick: () => state.openMonth(cur) }, padlockSvg(), 'Otwórz kłódkę')));
+  }
   const t = nextTask(state, now);
   const pick = (kind, id) => () => state.pickPhoto(kind, id);
   const buttons = id => el('div', { class: 'row' },

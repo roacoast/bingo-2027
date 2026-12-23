@@ -6,7 +6,7 @@ test('a hanging zadania.txt does not block the grid; tasks fill in when they arr
   const gate = new Promise(r => { release = r; });
   await page.route('**/zadania.txt', async route => { await gate; await route.fulfill({ contentType: 'text/plain; charset=utf-8', body: '[Styczeń]\nPóźne zadanie' }); });
   await page.clock.setFixedTime(new Date('2027-01-05T12:00:00'));
-  await page.addInitScript(() => localStorage.setItem('welcomed', '1'));
+  await page.addInitScript(() => { localStorage.setItem('welcomed', '1'); localStorage.setItem('opened', '["m01"]'); });
   const t0 = Date.now();
   await page.goto('/#/m01');
   await page.waitForSelector('[data-ready]', { timeout: 4000 });

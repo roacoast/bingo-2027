@@ -45,7 +45,7 @@ const firstGap = (state, tab) => {
 
 /** The task to suggest on the start screen: first gap this month, else the earliest gap in an earlier month. */
 export function nextTask(state, now = new Date()) {
-  if (now.getFullYear() > 2027) return null;
+  if (now.getFullYear() !== 2027) return null; // before 2027 every month is still locked
   const cur = currentMonth(now);
   const order = [cur, ...MONTHS.map(m => m.id).filter(id => id < cur)];
   for (const tab of order) {
@@ -61,14 +61,27 @@ export function daysUntilStart(now = new Date()) {
   return ms > 0 ? Math.ceil(ms / 86400000) : 0;
 }
 
-/** Future months stay under a paper cover until she peeks or adds a photo. */
-export function isCovered(tab, { now = new Date(), peeked = new Set(), filled = 0 }) {
-  if (filled > 0 || peeked.has(tab)) return false;
+/** A month is locked until its first day of 2027: before 2027 every month, after 2027 none. No peeking. */
+export function isLocked(tab, now = new Date()) {
+  if (!MONTHS.some(m => m.id === tab)) return false;
   const y = now.getFullYear();
+  if (y < 2027) return true;
   if (y > 2027) return false;
-  if (y < 2027) return tab !== 'm01';
   return tab > currentMonth(now);
 }
+
+/** The day a month unlocks. */
+export const opensOn = tab => new Date(2027, Number(tab.slice(1)) - 1, 1);
+
+/** Calendar days from today to the day the month unlocks (0 once it is open). */
+export function daysUntilOpen(tab, now = new Date()) {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.max(0, Math.round((opensOn(tab) - today) / 86400000));
+}
+
+/** The padlock stays drawn until she taps it open (or the month already has photos, e.g. after a restore). */
+export const showsPadlock = (tab, { now = new Date(), opened = new Set(), filled = 0 } = {}) =>
+  isLocked(tab, now) || (now.getFullYear() <= 2027 && filled === 0 && !opened.has(tab));
 
 export function parseRoute(hash = '') {
   const h = hash.replace(/^#\/?/, '');

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fanCards, fanLayout, nextTask, daysUntilStart, isCovered, parseRoute, routeHash, currentMonth } from '../src/home.js';
+import { fanCards, fanLayout, nextTask, daysUntilStart, isLocked, showsPadlock, daysUntilOpen, parseRoute, routeHash, currentMonth } from '../src/home.js';
 import { parseTasks } from '../src/tasks.js';
 
 const rec = (id, addedAt, extra = {}) => ({ id, photo: { size: 1 }, addedAt, updatedAt: addedAt, ...extra });
@@ -56,7 +56,7 @@ test('next task: month full → earliest earlier month with a gap; nothing left 
   assert.equal(nextTask({ tiles: all, tasks }, new Date('2027-03-10T12:00')), null);
 });
 test('next task: before 2027 it is January; after 2027 there is none', () => {
-  assert.equal(nextTask({ tiles: new Map(), tasks }, new Date('2026-12-24T18:00')).tab, 'm01');
+  assert.equal(nextTask({ tiles: new Map(), tasks }, new Date('2026-12-24T18:00')), null); // all months locked before 2027
   assert.equal(nextTask({ tiles: new Map(), tasks }, new Date('2028-01-02T10:00')), null);
 });
 
@@ -72,16 +72,32 @@ test('currentMonth: 2027 → its month, before → m01, after → m12', () => {
   assert.equal(currentMonth(new Date('2028-02-01T10:00')), 'm12');
 });
 
-test('covered: only future months with no photos that were not peeked', () => {
+test('locked: every month before 2027, future months in 2027, none after; no peeking', () => {
   const now = new Date('2027-03-10T12:00');
-  assert.equal(isCovered('m03', { now, peeked: new Set(), filled: 0 }), false);
-  assert.equal(isCovered('m02', { now, peeked: new Set(), filled: 0 }), false);
-  assert.equal(isCovered('m04', { now, peeked: new Set(), filled: 0 }), true);
-  assert.equal(isCovered('m04', { now, peeked: new Set(['m04']), filled: 0 }), false);
-  assert.equal(isCovered('m04', { now, peeked: new Set(), filled: 2 }), false);
-  assert.equal(isCovered('m01', { now: new Date('2026-12-24T18:00'), peeked: new Set(), filled: 0 }), false);
-  assert.equal(isCovered('m02', { now: new Date('2026-12-24T18:00'), peeked: new Set(), filled: 0 }), true);
-  assert.equal(isCovered('m12', { now: new Date('2028-01-05T12:00'), peeked: new Set(), filled: 0 }), false);
+  assert.equal(isLocked('m03', now), false);
+  assert.equal(isLocked('m02', now), false);
+  assert.equal(isLocked('m04', now), true);
+  assert.equal(isLocked('m01', new Date('2026-12-24T18:00')), true);
+  assert.equal(isLocked('m02', new Date('2027-01-31T23:59')), true);
+  assert.equal(isLocked('m02', new Date('2027-02-01T00:00')), false);
+  assert.equal(isLocked('m12', new Date('2028-01-05T12:00')), false);
+  assert.equal(isLocked('rok', new Date('2026-12-24T18:00')), false);
+});
+
+test('padlock stays until tapped open; photos or 2028 skip it', () => {
+  const now = new Date('2027-03-10T12:00');
+  assert.equal(showsPadlock('m04', { now, opened: new Set(['m04']) }), true); // still locked
+  assert.equal(showsPadlock('m03', { now }), true);
+  assert.equal(showsPadlock('m03', { now, opened: new Set(['m03']) }), false);
+  assert.equal(showsPadlock('m03', { now, filled: 1 }), false);
+  assert.equal(showsPadlock('m05', { now: new Date('2028-01-05T12:00') }), false);
+});
+
+test('days until a month opens count calendar days', () => {
+  assert.equal(daysUntilOpen('m01', new Date('2026-12-24T23:00')), 8);
+  assert.equal(daysUntilOpen('m02', new Date('2027-01-31T08:00')), 1);
+  assert.equal(daysUntilOpen('m04', new Date('2027-03-10T12:00')), 22);
+  assert.equal(daysUntilOpen('m03', new Date('2027-03-10T12:00')), 0);
 });
 
 test('routes: hash ↔ view', () => {

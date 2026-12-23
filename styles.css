@@ -181,5 +181,25 @@ main { padding: 8px 16px calc(84px + var(--safe-b)); }
 .mcell img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .stamp { position: absolute; right: 6px; top: 38%; transform: rotate(-14deg); border: 2px solid var(--accent); color: var(--accent);
   font: 700 12px/1 var(--sans); letter-spacing: .04em; padding: 3px 5px; border-radius: 4px; background: rgba(255,247,244,.85); }
-.cover { position: absolute; left: 8px; right: 8px; top: 32px; bottom: 8px; display: grid; place-items: center; border-radius: 4px;
-  background: repeating-linear-gradient(45deg, #EED6CF 0 6px, #E6CBC3 6px 12px); font: 600 18px var(--hand); color: #8E6F7E; transform: rotate(-1.5deg); }
+
+/* Padlocks: future months stay shut until their first day; she taps to open */
+.mcard.locked .mgrid { filter: blur(1.5px) saturate(.6); opacity: .55; }
+.lock { position: absolute; left: 8px; right: 8px; top: 32px; bottom: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  border-radius: 4px; background: repeating-linear-gradient(45deg, rgba(238,214,207,.92) 0 6px, rgba(230,203,195,.92) 6px 12px); color: #8E6F7E; pointer-events: none; }
+.padlock { width: 34%; max-width: 40px; height: auto; overflow: visible; }
+.padlock .shackle { transition: transform .5s cubic-bezier(.3,1.6,.5,1); transform-origin: 29px 22px; transform-box: view-box; }
+.lock-label { font: 600 17px/1 var(--hand); white-space: nowrap; }
+.mcard.ready .lock { color: var(--accent); }
+.mcard.ready .padlock { animation: nudge 2.4s ease-in-out infinite; }
+.mcard.shake .padlock { animation: shake .5s ease-in-out; }
+.mcard.opening .padlock .shackle { transform: translateY(-7px) rotate(38deg); }
+.mcard.opening .padlock { animation: none; }
+.mcard.opening .lock { animation: unlock .6s .45s ease-in forwards; }
+.mcard.opening .mgrid { filter: none; opacity: 1; transition: filter .4s .5s, opacity .4s .5s; }
+@keyframes shake { 20% { transform: translateX(-4px) rotate(-6deg); } 40% { transform: translateX(4px) rotate(6deg); } 60% { transform: translateX(-3px) rotate(-4deg); } 80% { transform: translateX(2px) rotate(2deg); } }
+@keyframes nudge { 0%, 70%, 100% { transform: none; } 78% { transform: rotate(-8deg); } 86% { transform: rotate(7deg); } 93% { transform: rotate(-3deg); } }
+@keyframes unlock { to { opacity: 0; transform: scale(1.15); } }
+.lock-sheet { display: grid; place-items: center; color: var(--accent); padding: 6px 0 2px; }
+.lock-sheet .padlock { width: 44px; }
+.new-month .btn .padlock { width: 14px; margin-right: 6px; vertical-align: -2px; color: currentColor; }
+.new-month .btn .padlock circle, .new-month .btn .padlock rect + rect { fill: var(--accent); }

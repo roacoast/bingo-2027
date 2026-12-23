@@ -1,8 +1,8 @@
 import { parseTasks, MONTHS, TILES_PER_MONTH } from './tasks.js';
 import { parseTileId } from './tiles.js';
-import { parseRoute, routeHash, currentMonth } from './home.js';
+import { parseRoute, routeHash, currentMonth, isLocked, showsPadlock } from './home.js';
 import { renderStart } from './ui/start.js';
-import { renderCalendar, openMonth } from './ui/calendar.js';
+import { renderCalendar, openMonth, opened } from './ui/calendar.js';
 import { renderMonth } from './ui/month.js';
 import { renderRok } from './ui/rok.js';
 import { openStore, requestPersistence } from './store.js';
@@ -18,6 +18,7 @@ export const state = {
   route: parseRoute(location.hash),
   tab: currentMonth(),
   fresh: null,
+  pendingUnlock: null,
   rokPage: 0,
   rerender: () => render(),
   go(route) {
@@ -80,7 +81,13 @@ function renderTop(route) {
 }
 
 export function render() {
-  const route = state.route;
+  let route = state.route;
+  // A month behind a padlock never opens by link, arrow or back button: go to the calendar instead.
+  if (route.view === 'month' && showsPadlock(route.tab, { opened: opened(), filled: state.filledIn(route.tab) })) {
+    if (!isLocked(route.tab)) state.pendingUnlock = route.tab;
+    route = state.route = { view: 'cal' };
+    history.replaceState(null, '', routeHash(route));
+  }
   state.tab = route.tab ?? currentMonth();
   document.body.dataset.view = route.view;
   renderTop(route);
