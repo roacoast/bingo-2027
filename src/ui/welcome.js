@@ -25,10 +25,6 @@ export async function initWelcome(app) {
     panel.replaceChildren(
       el('p', { class: 'sheet-kicker' }, 'Bingo 2027'),
       el('div', { class: 'dedication' }, ...(text || ' ').split(/\n+/).map(l => el('p', {}, l))),
-      el('ol', { class: 'steps' },
-        el('li', {}, 'Każdy miesiąc to plansza 3×3 z zadaniami. Kliknij kafelek, zrób albo wybierz zdjęcie.'),
-        el('li', {}, 'Pełna plansza to BINGO. Zakładka „Rok” jest na zdjęcia spoza planszy.'),
-        el('li', {}, '„Eksportuj do druku” robi arkusze 10×15 do Rossmanna, a karty idą do segregatora.')),
       el('button', { class: 'btn primary', onclick: () => { localStorage.setItem('welcomed', '1'); close(); } }, 'Zaczynamy'));
   }, { label: 'Powitanie' });
 }
