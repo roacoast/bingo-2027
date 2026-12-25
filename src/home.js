@@ -67,6 +67,7 @@ export function isLocked(tab, now = new Date()) {
   const y = now.getFullYear();
   if (y < 2027) return true;
   if (y > 2027) return false;
+  if (tab === 'm01') return false;
   return tab > currentMonth(now);
 }
 
@@ -81,7 +82,7 @@ export function daysUntilOpen(tab, now = new Date()) {
 
 /** The padlock stays drawn until she taps it open (or the month already has photos, e.g. after a restore). */
 export const showsPadlock = (tab, { now = new Date(), opened = new Set(), filled = 0 } = {}) =>
-  isLocked(tab, now) || (now.getFullYear() <= 2027 && filled === 0 && !opened.has(tab));
+  tab !== 'm01' && (isLocked(tab, now) || (now.getFullYear() <= 2027 && filled === 0 && !opened.has(tab)));
 
 export function parseRoute(hash = '') {
   const h = hash.replace(/^#\/?/, '');
