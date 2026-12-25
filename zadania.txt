@@ -2,25 +2,133 @@
 # Linijki zaczynające się od # są pomijane.
 
 [Styczeń]
+Sylwester
+Najlepsze zdjęcie z imprezy
+Zdjęcie z bestie z senatorium
+Drin w górach
+Selfie z ulubionym seniorem
+Random moment z online wykładów
+Szachy z Bartkiem w sanatorium
+Emerytura activities
+Powitanie Warszawy
 
 [Luty]
+Droga na narty
+Grupowe foto z nart
+Szlug na stoku
+Walentynkowe zdjęcie
+Zdjęcie z top rzeczą na tłusty czwartek
+Sanki
+Apres ski
+Próba snowboardingu
+Pilates selfie
 
 [Marzec]
+Kociołek Asterixa home made
+Przepis Rozkosznego
+Wielkanocne zdjęcie
+Co Julka robi między zajęciami
+Pierwszy spacer bez czapki w słońcu
+Wiosenna kawa na świeżym powietrzu
+Kwiaty z kwiaciarni lub z łąki
+Zdziwiona mina na widok marcowej pogody
+Wieczorny relaks z maseczką na twarzy
 
 [Kwiecień]
+Aperol na plaży w Barcelonie
+Prima aprilis prank
+Wiosenny outfit w pastelowych kolorach
+Kwitnące drzewo w tle
+Zdjęcie z rowerowej wycieczki
+Książka czytana w parku
+Deszczowy dzień i widok przez okno
+Kadr z ulubionego serialu
+Zakupowy hit miesiąca
 
 [Maj]
+Nowy sport, którego wcześniej nie próbowała
+Majówka na łonie natury
+Pierwsze w tym roku lody na mieście
+Piknik na trawie z przyjaciółmi
+Zdjęcie kwitnącego bzu
+Słoneczne selfie w okularach przeciwsłonecznych
+Wieczorny spacer w długi, ciepły dzień
+Kawa w kawiarni z ogródkiem
+Majowy zachód słońca
 
 [Czerwiec]
+Rozpoczęcie lata i wakacyjny klimat
+Truskawki prosto z bazaru
+Plażing lub leżing nad wodą
+Najgłośniejszy koncert lub impreza pod gołym niebem
+Wieczorny wypad na miasto w krótkim rękawku
+Zimna lemoniada w upalny dzień
+Zdjęcie z obcym słodkim zwierzakiem
+Krótkie spodenki i opalone nogi
+Weekendowy wypad za miasto
 
 [Lipiec]
+Piwo na lotnisku
+Wakacyjny bagaż spakowany w ostatniej chwili
+Widok z okna pociągu lub samochodu w trasie
+Egzotyczny drink z palemką
+Kąpiel w morzu lub jeziorze
+Zachód słońca nad wodą
+Lokalny przysmak z podróży
+Opalenizna i kapelusz przeciwsłoneczny
+Spontaniczna przygoda w wakacyjnym miejscu
 
 [Sierpień]
+Fotobudka w innym kraju
+Piwo w samolocie
+Ostatnie dni upalnego lata
+Nocne oglądanie spadających gwiazd
+Arbuz lub inne letnie owocowe szaleństwo
+Klimatyczna uliczka w obcym mieście
+Zdjęcie zrobione z perspektywy leżaka
+Chwila nudy w podróży powrotnej
+Pamiątka z wakacji, która została na dłużej
 
 [Wrzesień]
+Ostatnie opalanie
+Wrześniowe złote słońce i powiew jesieni
+Kawa w kubku termicznym w drodze na uczelnię/pracę
+Księga/zeszyt na nowy rok akademicki lub zawodowy
+Spadające kolorowe liście
+Wrześniowy sweterek
+Powrót do miejskiego rytmu
+Spotkanie po wakacyjnej przerwie z przyjaciółmi
+Wieczór z herbatą i świeczkami
 
 [Październik]
+Dynia (wycięta lub jako dekoracja latte)
+Jesienny spacer w deszczu z ładnym parasolem
+Gorąca czekolada z piankami
+Szalik i pierwszy chłód poranka
+Klimatyczne liście w parku
+Wieczór filmowy pod grubym kablem
+Ciepłe skarpetki w śmieszny wzór
+Zupa krem na rozgrzewkę
+Jesienna sesja zdjęciowa w płaszczu
 
 [Listopad]
+Urodziny! Tort, świeczki i celebracja
+Listopadowa szaruga przetrwana z klasą
+Kolejna książka pochłonięta w listopadowy wieczór
+Wizyta w klimatycznej kawiarni
+Rozgrzewający grzaniec lub bezalkoholowy poncz
+Ciepła czapka i wełniany szal
+Spotkanie przy planszówkach w domu
+Zrobione własnoręcznie ciasto
+Wieczorny relaks przy nastrojowej muzyce
 
 [Grudzień]
+Grzaniec na jarmarku
+Łyżwy
+Pieczenie pierniczków
+Top grzaniec
+Koncert moment
+Choinka i świąteczne dekoracje w pokoju
+Pakowanie prezentów z kubkiem kakao
+Świąteczny sweterkowy klimat
+Magiczny moment wigilijny z Photo Bingo 2027
