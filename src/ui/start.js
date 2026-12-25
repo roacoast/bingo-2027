@@ -40,10 +40,6 @@ function fan(root, state, now) {
 }
 
 function taskCard(state, now) {
-  if (now.getFullYear() < 2027) return el('section', { class: 'task-card', 'data-next': 'locked' },
-    el('p', { class: 'kicker' }, 'Pierwsze zadania'),
-    el('p', { class: 'task-text' }, 'Styczeń otworzy się 1 stycznia'),
-    el('div', { class: 'row' }, el('button', { class: 'btn primary', onclick: () => state.go({ view: 'cal' }) }, 'Zobacz kłódki')));
   const cur = currentMonth(now);
   if (now.getFullYear() === 2027 && showsPadlock(cur, { now, opened: opened(), filled: state.filledIn(cur) })) {
     return el('section', { class: 'task-card new-month', 'data-next': 'unlock' },

@@ -19,12 +19,11 @@ test('opens on the start screen; nav has Start, Kalendarz, Cały rok, Druk', asy
   await expect(page.getByRole('button', { name: 'Ustawienia' })).toBeVisible();
 });
 
-test('Christmas Eve: empty fan shows the countdown; January’s tasks stay hidden', async ({ page }) => {
+test('Christmas Eve: empty fan shows the countdown; January is already open', async ({ page }) => {
   await page.route('**/zadania.txt', r => r.fulfill({ contentType: 'text/plain; charset=utf-8', body: TASKS }));
   await freshApp(page, { date: '2026-12-24T18:00:00', route: '#/' });
   await expect(page.locator('[data-countdown]')).toHaveText('8 dni');
-  await expect(page.locator('.task-card .task-text')).toHaveText('Styczeń otworzy się 1 stycznia');
-  await expect(page.getByText('Fota z sylwestra')).toHaveCount(0);
+  await expect(page.locator('.task-card .task-text')).toHaveText('Fota z sylwestra');
 });
 
 test('fan: one card per month with photos (newest of each); tap opens the calendar', async ({ page }) => {
@@ -108,13 +107,12 @@ test('on its day the padlock opens on tap and stays open', async ({ page }) => {
   await expect(page.locator('[data-cal=m03]')).not.toHaveClass(/locked/);
 });
 
-test('before 2027 everything is locked; start screen points to the padlocks', async ({ page }) => {
-  await freshApp(page, { date: '2026-12-24T18:00:00', route: '#/' });
-  await expect(page.locator('[data-next=locked]')).toContainText('Styczeń otworzy się 1 stycznia');
-  await page.getByRole('button', { name: 'Zobacz kłódki' }).click();
-  await expect(page.locator('.mcard.locked')).toHaveCount(12);
+test('before 2027 January has no padlock, the other 11 months are locked', async ({ page }) => {
+  await freshApp(page, { date: '2026-12-24T18:00:00', route: '#/kalendarz', opened: false });
+  await expect(page.locator('.mcard.locked')).toHaveCount(11);
+  await expect(page.locator('[data-cal=m01] .padlock')).toHaveCount(0);
   await page.locator('[data-cal=m01]').click();
-  await expect(page.locator('[data-cal=m01] .lock-label')).toHaveText('za 8 dni');
+  await expect(page.locator('[data-month-title]')).toHaveText('Styczeń');
 });
 
 test('new month: start screen offers to open its padlock', async ({ page }) => {

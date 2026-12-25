@@ -45,7 +45,7 @@ const firstGap = (state, tab) => {
 
 /** The task to suggest on the start screen: first gap this month, else the earliest gap in an earlier month. */
 export function nextTask(state, now = new Date()) {
-  if (now.getFullYear() !== 2027) return null; // before 2027 every month is still locked
+  if (now.getFullYear() > 2027) return null; // before 2027 only January (always open) is suggested
   const cur = currentMonth(now);
   const order = [cur, ...MONTHS.map(m => m.id).filter(id => id < cur)];
   for (const tab of order) {
@@ -63,11 +63,10 @@ export function daysUntilStart(now = new Date()) {
 
 /** A month is locked until its first day of 2027: before 2027 every month, after 2027 none. No peeking. */
 export function isLocked(tab, now = new Date()) {
-  if (!MONTHS.some(m => m.id === tab)) return false;
+  if (!MONTHS.some(m => m.id === tab) || tab === 'm01') return false; // styczeń zawsze otwarty
   const y = now.getFullYear();
   if (y < 2027) return true;
   if (y > 2027) return false;
-  if (tab === 'm01') return false;
   return tab > currentMonth(now);
 }
 

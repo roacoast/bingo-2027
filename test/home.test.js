@@ -56,7 +56,7 @@ test('next task: month full → earliest earlier month with a gap; nothing left 
   assert.equal(nextTask({ tiles: all, tasks }, new Date('2027-03-10T12:00')), null);
 });
 test('next task: before 2027 it is January; after 2027 there is none', () => {
-  assert.equal(nextTask({ tiles: new Map(), tasks }, new Date('2026-12-24T18:00')), null); // all months locked before 2027
+  assert.equal(nextTask({ tiles: new Map(), tasks }, new Date('2026-12-24T18:00')).tab, 'm01'); // styczeń dostępny od razu
   assert.equal(nextTask({ tiles: new Map(), tasks }, new Date('2028-01-02T10:00')), null);
 });
 
@@ -77,7 +77,7 @@ test('locked: every month before 2027, future months in 2027, none after; no pee
   assert.equal(isLocked('m03', now), false);
   assert.equal(isLocked('m02', now), false);
   assert.equal(isLocked('m04', now), true);
-  assert.equal(isLocked('m01', new Date('2026-12-24T18:00')), true);
+  assert.equal(isLocked('m01', new Date('2026-12-24T18:00')), false); // styczeń zawsze otwarty
   assert.equal(isLocked('m02', new Date('2027-01-31T23:59')), true);
   assert.equal(isLocked('m02', new Date('2027-02-01T00:00')), false);
   assert.equal(isLocked('m12', new Date('2028-01-05T12:00')), false);
